@@ -1,0 +1,53 @@
+import base64
+import binascii
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class Attachment(BaseModel):
+    mime: Literal["image/jpeg", "image/png", "audio/wav", "audio/mpeg"]
+    data: str = Field(min_length=4, max_length=4_000_000)
+
+    @model_validator(mode="after")
+    def valid_data(self):
+        try:
+            base64.b64decode(self.data, validate=True)
+        except (ValueError, binascii.Error) as exc:
+            raise ValueError("Invalid base64 attachment") from exc
+        return self
+
+
+class Question(BaseModel):
+    text: str = Field(min_length=1, max_length=6000, pattern=r"\S")
+    attachment: Attachment | None = None
+    documents: bool = False
+    mode: Literal["adaptive", "fixed"] = "adaptive"
+
+
+class Passage(BaseModel):
+    source: str
+    text: str
+    score: float
+
+
+class Generation(BaseModel):
+    provider: Literal["groq", "gemini"]
+    prompt: str = Field(max_length=32000)
+    attachment: Attachment | None = None
+
+
+class Completion(BaseModel):
+    text: str
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+    cost_usd: float | None
+
+
+class Search(BaseModel):
+    text: str = Field(min_length=1, max_length=6000)
+
+
+class Expression(BaseModel):
+    text: str = Field(min_length=1, max_length=200)

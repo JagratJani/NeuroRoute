@@ -1,0 +1,9 @@
+*
+!requirements
+!requirements/**
+!nr
+!nr/*.py
+!knowledge
+!knowledge/*.txt
+!ui.py
+**/__pycache__

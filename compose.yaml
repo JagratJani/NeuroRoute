@@ -1,0 +1,53 @@
+x-api: &api
+  build:
+    context: .
+    args: {PROFILE: api}
+  healthcheck: &health
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+    interval: 10s
+    timeout: 4s
+    retries: 6
+
+services:
+  inference:
+    <<: *api
+    command: uvicorn nr.inference:app --host 0.0.0.0 --port 8000
+    env_file:
+      - path: .env
+        required: false
+  tools:
+    build:
+      context: .
+      args: {PROFILE: tools}
+    command: uvicorn nr.tools:app --host 0.0.0.0 --port 8000
+    healthcheck: *health
+    volumes: ["models:/home/worker/.cache"]
+  api:
+    <<: *api
+    command: uvicorn nr.api:app --host 0.0.0.0 --port 8000
+    environment:
+      INFERENCE_URL: http://inference:8000
+      TOOLS_URL: http://tools:8000
+      TRACE_DB: /data/runs.sqlite3
+    volumes: ["runs:/data"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      tools: {condition: service_healthy}
+      inference: {condition: service_healthy}
+  ui:
+    build:
+      context: .
+      args: {PROFILE: ui}
+    command: streamlit run ui.py --server.address=0.0.0.0 --server.headless=true
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+
+volumes:
+  models:
+  runs:

@@ -1,0 +1,5 @@
+Pilot light keeps core data services running. During recovery the team provisions the remaining application capacity.
+
+Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.
+
+For this demonstration, the team calls the recovery exercise Project Cedar. Its owner is the platform team.
