@@ -35,6 +35,8 @@ class Generation(BaseModel):
     provider: Literal["groq", "gemini"]
     prompt: str = Field(max_length=32000)
     attachment: Attachment | None = None
+    fast_image: bool = False
+    max_output_tokens: int | None = Field(default=None, ge=32, le=4096)
 
 
 class Completion(BaseModel):

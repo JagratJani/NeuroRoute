@@ -13,7 +13,7 @@ docker compose up --build -d --wait
 
 Open http://localhost:8501 for Streamlit or http://localhost:8000/docs for the orchestration API. Try **What is 12 * 850?** immediately. Expect 10200, zero model calls, and zero model API cost.
 
-For text, verification, and media requests, edit the local `.env` and set `GROQ_API_KEY` and `GEMINI_API_KEY`. Select model IDs available to your accounts. The supplied defaults are `openai/gpt-oss-20b` and `gemini-3.8-flash`. Recreate the inference service after editing the file:
+For text, verification, and media requests, edit the local `.env` and set `GROQ_API_KEY` and `GEMINI_API_KEY`. Select model IDs available to your accounts. The supplied defaults are `openai/gpt-oss-20b` and `gemini-3.5-flash-lite`. Recreate the inference service after editing the file:
 
 ```powershell
 docker compose up -d --force-recreate inference
@@ -25,7 +25,7 @@ First-time setup needs internet for packages, images and the MiniLM weights. War
 docker compose exec tools python -c "import httpx; r=httpx.post('http://localhost:8000/retrieve',json={'text':'Who owns Project Cedar?'},timeout=300); r.raise_for_status(); print(r.json()[0])"
 ```
 
-Choose **Use the recovery guide** or mention the guide in a question. Upload a small PNG, JPEG, WAV, or MP3 to use Gemini for media. Running `docker compose down` stops the services and preserves named volumes.
+Choose **Search knowledge files** or mention the guide in a question. Upload a small PNG, JPEG, WAV, or MP3 to use Gemini for media. Running `docker compose down` stops the services and preserves named volumes.
 
 ## Service responsibilities
 
@@ -42,16 +42,25 @@ SQLite in WAL mode suits one orchestrator and one machine. It stores timings, de
 
 ## Decision policy
 
+LangGraph chooses a workflow before the request makes any model calls. For a question such as
+“How many services AWS provides and multiply them by 6”, one model resolves the count.
+The graph invokes the calculator only if the answer yields an exact integer. You can supply a knowledge
+file for a dated count. Without one, the count comes from the model's knowledge.
+For “Give me the definition of AWS and explain Docker in detail”, the graph uses a short Groq
+call for the definition, then Gemini for the detailed explanation. Requests that fit a single route
+use that route directly. The trace shows all model and tool calls in execution order.
+
 | Request | Initial plan | Check and stopping rule |
 | --- | --- | --- |
 | Arithmetic expression with optional “what is”, “compute”, or “calculate” | Local calculator | Evaluate allowed numeric operations or report invalid input. |
 | Short general text | Groq | Return a direct answer at medium confidence. On a provider failure or explicit uncertainty, use the remaining call for fallback or verification. |
-| Document question | Retrieve, then answer using the passages | Ask a verifier to check support and citations. A missing citation, malformed verdict or unsupported result ends in insufficient evidence. |
+| Document question | Retrieve, then answer using the passages | Return a confident draft that cites a retrieved source. Otherwise allow up to eight seconds for verification. |
 | Complex text, such as a comparison | Gemini followed by Groq for review | Accept a supported review or report insufficient evidence. |
-| Image or audio | Gemini reads the attachment | Gemini checks the draft with access to the original media. This is a second pass by the same model. |
+| Image | Gemini Flash-Lite reads the attachment | Allow 12 seconds for the first attempt. On a timeout or unusable provider response, try the general Gemini model once. Set `GEMINI_IMAGE_MODEL` to override the image model. |
+| Audio | Gemini reads the attachment | Show the result of a single call, including uncertainty when Gemini reports it. |
 | Fixed baseline | One Gemini call, plus the same retrieval and attachment input where requested | Record the answer and check document citations. |
 
-The initial budgets are zero model attempts for arithmetic, one for the fixed pipeline and up to two for adaptive text or media. Each request has a 90-second execution deadline. Confidence is a heuristic label. Citation presence and a model verdict can still miss errors. Retrieved paragraphs and scores are visible for inspection. Keyword routing can miss implied difficulty and the calculator recognizes expressions, so enter `12 * 850` for arithmetic word problems.
+The initial budgets are zero model attempts for arithmetic, one for audio or the fixed pipeline, and up to two for adaptive text and images. Each request has a 90-second execution deadline. Confidence is a heuristic label. Citation presence and a model verdict can still miss errors. Retrieved paragraphs are visible for inspection. Keyword routing can miss implied difficulty and the calculator recognizes expressions, so enter `12 * 850` for arithmetic word problems.
 
 ## Test and evaluate
 
