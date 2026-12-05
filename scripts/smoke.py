@@ -1,7 +1,7 @@
 import json
 import urllib.request
 
-req = urllib.request.Request("http://localhost:8000/ask", data=b'{"text":"12 * 850"}',
+req = urllib.request.Request("http://localhost:8501/api/ask", data=b'{"text":"What is 12 * 850?"}',
                              headers={"Content-Type": "application/json"})
 with urllib.request.urlopen(req, timeout=15) as response:
     result = json.load(response)

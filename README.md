@@ -1,6 +1,6 @@
 # NeuroRoute
 
-An adaptive inference demo with a Streamlit frontend and three FastAPI backend services. Each runs in its own process and container. Only the orchestrator owns the SQLite database. Providers communicate with the inference service over HTTPS.
+An adaptive inference demo with a React, Vite, TypeScript and Tailwind CSS frontend and three FastAPI backend services. Each runs in its own process and container. Only the orchestrator owns the SQLite database. Providers communicate with the inference service over HTTPS.
 
 ## Run on Windows
 
@@ -11,7 +11,7 @@ Copy-Item .env.example .env
 docker compose up --build -d --wait
 ```
 
-Open http://localhost:8501 for Streamlit or http://localhost:8000/docs for the orchestration API. Try **What is 12 * 850?** immediately. Expect 10200, zero model calls, and zero model API cost.
+Open http://localhost:8501 for the chat workspace or http://localhost:8000/docs for the orchestration API. Try **What is 12 * 850?** immediately. Expect 10200, zero model calls, and zero model API cost.
 
 For text, verification, and media requests, edit the local `.env` and set `GROQ_API_KEY` and `GEMINI_API_KEY`. Select model IDs available to your accounts. The supplied defaults are `openai/gpt-oss-20b` and `gemini-3.5-flash-lite`. Recreate the inference service after editing the file:
 
@@ -26,6 +26,12 @@ docker compose exec tools python -c "import httpx; r=httpx.post('http://localhos
 ```
 
 Choose **Search knowledge files** or mention the guide in a question. Upload a small PNG, JPEG, WAV, or MP3 to use Gemini for media. Running `docker compose down` stops the services and preserves named volumes.
+
+## Frontend development
+
+Start the backend with `docker compose up --build -d --wait api`. From `frontend/`, run `npm ci` and `npm run dev`. Open http://localhost:8501. Vite forwards /api requests to the local orchestrator on port 8000. In Compose, nginx forwards the same requests to the api service.
+
+Use Enter to send and Shift+Enter for a new line. Drag the divider or focus it and press the arrow keys to resize. Choose **View metrics** on an earlier answer to inspect its run. On small screens this opens a sheet over the conversation.
 
 ## Service responsibilities
 
@@ -74,6 +80,8 @@ py -3.12 -m venv .venv
 ```
 
 GitHub Actions runs lint, isolated policy tests, provider-adapter tests, and in-process HTTP contract tests on pushes and pull requests. A second job builds all containers, waits for health, tests the calculator through the API, and exercises real MiniLM retrieval. Unit tests and CI do not need provider credentials. CI uses a disposable database. The project includes no automatic deployment target.
+
+With the stack running, run the browser checks from `frontend/` with `npm ci`, `npx playwright install chromium` and `npx playwright test`. They cover run selection, desktop pointer and keyboard resizing, mobile metrics, uploads and retries. The live chat test sends a general text request, which can use provider quota if credentials are configured.
 
 With the stack running, use these commands from the project directory:
 
