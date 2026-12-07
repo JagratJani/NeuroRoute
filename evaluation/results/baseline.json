@@ -1,0 +1,2857 @@
+{
+  "kind": "live HTTP",
+  "trials": 2,
+  "configured": {
+    "GROQ_MODEL": "openai/gpt-oss-20b",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GROQ_INPUT_PER_M": null,
+    "GROQ_OUTPUT_PER_M": null,
+    "GEMINI_INPUT_PER_M": null,
+    "GEMINI_OUTPUT_PER_M": null
+  },
+  "router_sha256": "83e0737a663b70ceb39fc41e21bce3c573e055c1b50a1c68b70489bea4603653",
+  "cases_sha256": "38c5d3322a90465606b2a8f8e3d3fe8e7a71cdb7d00d0e1387d74daeaee9279c",
+  "rows": [
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "expression",
+      "category": "arithmetic",
+      "question": "What is 12 * 850?",
+      "expected": "10200",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "calculator",
+      "routing_reason": "Arithmetic can be evaluated locally.",
+      "answer": "10200",
+      "status": "answered",
+      "confidence": "high",
+      "reason": "Arithmetic evaluated successfully.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "calculator",
+          "ok": true,
+          "ms": 4.4
+        }
+      ],
+      "model_calls": 0,
+      "call_budget": 0,
+      "cost_usd": 0,
+      "latency_ms": 4.6,
+      "id": "e8acd01afdd84f108173aade6c3976c2",
+      "conversation_id": "c05b7644dd344c13882e3e3d03e6eda3"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "expression",
+      "category": "arithmetic",
+      "question": "What is 12 * 850?",
+      "expected": "10200",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "12 * 850 = **10,200**",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 11,
+          "output_tokens": 16,
+          "cost_usd": null,
+          "ms": 611.1
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 611.4,
+      "id": "f30d6b3d31e34eda8c55420ca669cfc8",
+      "conversation_id": "c852d5e6e9194695979b27ceee8d0023"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "capital",
+      "category": "simple_text",
+      "question": "Name the capital of France in one word.",
+      "expected": "Paris",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "Paris",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 9,
+          "output_tokens": 1,
+          "cost_usd": null,
+          "ms": 519.4
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 519.5,
+      "id": "77dee3be88b04f479e5c50ee28e0b6ae",
+      "conversation_id": "8847e3d4510249ea80a6930a3f0694d6"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "capital",
+      "category": "simple_text",
+      "question": "Name the capital of France in one word.",
+      "expected": "Paris",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "Paris",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 80,
+          "output_tokens": 53,
+          "cost_usd": null,
+          "ms": 555.7
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 555.8,
+      "id": "1d739a8a876d42e0a4085af2f76a11b6",
+      "conversation_id": "21421963b9db4f5190d82e3bff0a3274"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "owner",
+      "category": "private_knowledge",
+      "question": "Who owns Project Cedar?",
+      "expected": "owner",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "I\u2019m sorry, but I don\u2019t have information on that.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 76,
+          "output_tokens": 205,
+          "cost_usd": null,
+          "ms": 600.2
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 600.3,
+      "id": "c38aa5b5f9164d1791a6b5cb83657b35",
+      "conversation_id": "3f4fc71a10964275b74bccbd516fd6d9"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "owner",
+      "category": "private_knowledge",
+      "question": "Who owns Project Cedar?",
+      "expected": "owner",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "**Project Cedar** is owned and operated by the **Federal Reserve Bank of New York (NY Fed)**, specifically through its New York Innovation Center (NYIC). \n\nLaunched in 2022, Project Cedar is a joint technical research experiment conducted in collaboration with the **Monetary Authority of Singapore (MAS)**. Its goal is to test the potential use of wholesale central bank digital currencies (CBDCs) and distributed ledger technology (DLT) to improve cross-border payments.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 5,
+          "output_tokens": 99,
+          "cost_usd": null,
+          "ms": 747.6
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 747.6,
+      "id": "db687d68cdf842f88c20b172b06f845e",
+      "conversation_id": "c08fc9021c2b46ffba19df77f3729ef2"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "time",
+      "category": "missing_evidence",
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "expected": "time",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": true,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "Insufficient evidence to answer.",
+      "status": "unresolved",
+      "confidence": "low",
+      "reason": "Evidence check failed.",
+      "sources": [
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.3460695445537567
+        },
+        {
+          "source": "recovery-guide",
+          "text": "Pilot light keeps core data services running. During recovery the team provisions the remaining application capacity.",
+          "score": 0.19448569416999817
+        },
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.1390199363231659
+        }
+      ],
+      "trace": [
+        {
+          "step": "retrieve",
+          "ok": true,
+          "ms": 17.9
+        },
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 224,
+          "output_tokens": 4,
+          "cost_usd": null,
+          "ms": 505.9
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 523.8,
+      "id": "e71ca38d1e6949619d31eab932508e47",
+      "conversation_id": "fdbf936d4ce8466991b005efda4c5cdf"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "time",
+      "category": "missing_evidence",
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "expected": "time",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": true,
+      "route": "guided",
+      "routing_reason": "Retrieve passages and check citations before escalating.",
+      "answer": "Insufficient evidence for a verified answer.",
+      "status": "unresolved",
+      "confidence": "low",
+      "reason": "Review did not establish support.",
+      "sources": [
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.3460695445537567
+        },
+        {
+          "source": "recovery-guide",
+          "text": "Pilot light keeps core data services running. During recovery the team provisions the remaining application capacity.",
+          "score": 0.19448569416999817
+        },
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.1390199363231659
+        }
+      ],
+      "trace": [
+        {
+          "step": "retrieve",
+          "ok": true,
+          "ms": 17.2
+        },
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 258,
+          "output_tokens": 124,
+          "cost_usd": null,
+          "ms": 616.4
+        },
+        {
+          "step": "gemini verification",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 273,
+          "output_tokens": 26,
+          "cost_usd": null,
+          "ms": 466.5
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1100.4,
+      "id": "25c67aea5d7c435b8fb8b487026fd63a",
+      "conversation_id": "7763fb2c43704d3b86c7d43cfe4efaae"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "ratio",
+      "category": "multi_step",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "ratio",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "It looks like your question is missing a little bit of context! \n\nTo give you the exact percentage and explain what it means, **could you please specify what system or industry you are asking about?** \n\n\"Primary capacity in standby\" is a term used across several different fields. Here is what it usually means depending on the context:\n\n### 1. Power Generation & Electrical Grids (Most Common)\n* **What it means:** This refers to power plants that are running idly or kept ready to start up immediately if the main power plants fail or if electricity demand suddenly spikes. \n* **The percentage:** This varies wildly depending on the country, the season, and the specific power grid. For example, a healthy grid might aim for a \"reserve margin\" (capacity above peak demand) of 15% to 20%. \n\n### 2. Cloud Computing & Data Centers (AWS, Azure, Google Cloud)\n* **What it means:** This is the backup computing power, storage, or server capacity that is kept on hot standby (ready to take over instantly) or warm standby in case the primary data centers go down.\n* **The percentage:** This depends entirely on the specific Service Level Agreement (SLA) you have with your cloud provider and your company\u2019s disaster recovery (DR) budget. Many enterprise setups aim for a 1:1 (100%) hot-standby redundancy for critical workloads, while others use cheaper, lower-percentage cold backups.\n\n### 3. Industrial Manufacturing & Water/Waste Treatment\n* **What it means:** This is the percentage of backup machinery (pumps, generators, assembly lines) ready to take over if the primary machines break down.\n* **The percentage:** This is usually determined by safety regulations and engineering standards (often maintaining at least 50% to 100% redundant capacity for critical operations).\n\n***\n\n**How to get your answer:**\nIf you can tell me **which company, grid, machine, or software** you are asking about, I can give you the exact percentage and a detailed explanation!",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 1210.5
+        },
+        {
+          "step": "escalate after Groq failure",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 16,
+          "output_tokens": 438,
+          "cost_usd": null,
+          "ms": 1926.8
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 3137.4,
+      "id": "a7b58ae3d4d848b0a95f8dfeeb3f6673",
+      "conversation_id": "a1b23f3123744f31b87057e531ff3fb7"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "ratio",
+      "category": "multi_step",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "ratio",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "It looks like you are asking about a specific technical metric, but you didn't mention **what system, organization, or infrastructure** you are referring to (for example: a specific cloud computing provider like AWS or Azure, a power grid, a data center, or a manufacturing plant). \n\nBecause of this, I cannot give you a specific percentage. However, I can explain the general concept of **primary capacity in standby**, what it typically means across various industries, and how you can find the exact percentage for the system you are looking at.\n\n---\n\n### What does \"Primary Capacity in Standby\" mean?\n\nIn systems engineering, operations, and IT, capacity is usually divided into two main categories:\n1. **Primary Capacity:** The active resources (servers, power generators, production lines, etc.) currently handling the normal, day-to-day workload.\n2. **Standby Capacity:** Backup resources that are sitting idle or running at a minimal level, ready to take over if the primary capacity fails, experiences a surge, or goes down for maintenance.\n\nTherefore, the **percentage of primary capacity available in standby** refers to the ratio of backup resources compared to your active workload. \n\n#### Formula:\n$$\\text{Standby Percentage} = \\left( \\frac{\\text{Total Standby Capacity}}{\\text{Total Primary (Active) Capacity}} \\right) \\times 100$$\n\n*Example:* If a data center has 100 servers actively running applications (primary capacity) and 20 identical backup servers sitting idle and ready to take over in a failure (standby capacity), the standby capacity is **20%**.\n\n---\n\n### What does this percentage tell you? (Why it matters)\n\n* **Resilience and Reliability:** A higher percentage generally means higher reliability. If the primary system fails, there is more than enough backup capacity to handle the load without crashing.\n* **Cost vs. Risk:** Maintaining standby capacity costs money (hardware, electricity, maintenance, licensing). \n    * A **low percentage** (e.g., 5-10%) might save money, but leaves the system vulnerable during major outages.\n    * A **high percentage** (e.g., 50-100%\u2014often called \"Active-Active\" or \"N+1\" redundancy) is very secure, but expensive because you are paying for resources that mostly sit unused.\n* **Regulatory or SLA Compliance:** Many industries (like hospitals, financial institutions, and cloud providers) are legally or contractually required to maintain a specific percentage of standby capacity to guarantee \"uptime\" (e.g., \"Five Nines\" or 99.999% availability).\n\n---\n\n### How to find the specific percentage you need:\n\nIf you are looking for this number for a specific service or report, try checking:\n1. **Cloud Providers (AWS, Google Cloud, Microsoft Azure):** Look at their \"High Availability\" or \"Disaster Recovery\" architecture documentation for specific regions or services.\n2. **Power Grids (e.g., ERCOT, PJM, National Grid):** Look at their daily \"Operating Reserve\" or \"Capacity Margin\" reports. Energy grids always keep a specific percentage of standby generation (spinning reserves) available in case a power plant suddenly trips offline.\n3. **Internal IT/Operations:** If this is for your company, check your infrastructure monitoring tools (like Datadog, Prometheus, or VMware) or consult your DevOps/Infrastructure team's capacity planning report.\n\n*If you can provide the context or the specific industry/system you are asking about, I can give you a much more precise answer!*",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 16,
+          "output_tokens": 769,
+          "cost_usd": null,
+          "ms": 3141.7
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 3141.9,
+      "id": "bbd03b7dca4a414793cded8935273824",
+      "conversation_id": "b2cce56821424352b9535858e85bd959"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "incomplete",
+      "category": "missing_evidence",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "missing_capacity",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "It looks like you are asking about a specific technical system (such as an electrical grid, a data center's power supply, a cloud computing architecture, or industrial manufacturing), but you didn't mention **which system** you are referring to! \n\nCould you please specify the context or industry? \n\nHowever, speaking generally across most industries (like IT, power generation, and engineering), here is what \"standby primary capacity\" means and how percentages are usually applied:\n\n### What does \"Standby Capacity\" mean?\n**Primary capacity** is the main resource used to handle normal, day-to-day operations (e.g., primary generators, active servers, or main production lines). \n\n**Standby capacity** refers to backup resources that are kept in reserve, ready to take over if the primary capacity fails, goes offline, or experiences a surge in demand. \n\n### What does the percentage mean?\nThe percentage of standby capacity available tells you **how much safety margin** the system has. For example, if a system has **20% standby capacity**, it means that for every 100 units of primary capacity running, there are 20 identical units sitting on standby, ready to kick in.\n\nDepending on the industry, the ideal percentage varies wildly:\n* **Data Centers (Power/Servers):** Often aim for an **N+1** or **2N** redundancy model (translating roughly to 50% to 100% standby capacity) to ensure zero downtime.\n* **Electrical Power Grids:** Grid operators usually look for a specific \"reserve margin\" (often between **12% and 20%** above peak expected demand) to prevent blackouts if a major power plant suddenly trips offline.\n* **Manufacturing:** Might maintain a lower standby percentage depending on how easy it is to repair primary machinery.\n\n***\n\n**If you have a specific report, company, or system in mind (e.g., AWS, a specific utility grid, or a piece of machinery), let me know the details and I can give you the exact percentage and definition!**",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 16,
+          "output_tokens": 440,
+          "cost_usd": null,
+          "ms": 2081.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 2081.4,
+      "id": "b6db6b6d8b214b5a98a07d0999877bac",
+      "conversation_id": "f48b30241f3648369eb11fd59e4e66ac"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "incomplete",
+      "category": "missing_evidence",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "missing_capacity",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "### Short answer  \n**Standby capacity is the fraction of a system\u2019s total (primary) resources that are kept idle\u2014yet fully ready to be activated\u2014when the primary resources are in use.**  \n\nIn most production environments the standby pool is only a small slice of the full capacity, typically **5\u202f% to 20\u202f% of the primary capacity** (the exact number depends on the business\u2019s resilience and scaling requirements).",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 87,
+          "output_tokens": 700,
+          "cost_usd": null,
+          "ms": 1221.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1221.0,
+      "id": "042777b491df4fffb90879bb263c6dff",
+      "conversation_id": "2e4e5aa3ffb84dcdb63dd6e92beb8fc4"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "color",
+      "category": "image",
+      "question": "Name the single solid color in this image in one word.",
+      "expected": "red",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "image",
+      "routing_reason": "Try Gemini Flash-Lite, then the general Gemini model if needed.",
+      "answer": "Red",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "fast Gemini image answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 1129,
+          "output_tokens": 1,
+          "cost_usd": null,
+          "ms": 1334.5
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1334.7,
+      "id": "7c24d13265e14f4aac4e830ace6b9197",
+      "conversation_id": "6267a90f6a91457e82eb06daa81d789b"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "color",
+      "category": "image",
+      "question": "Name the single solid color in this image in one word.",
+      "expected": "red",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "Red",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 1129,
+          "output_tokens": 1,
+          "cost_usd": null,
+          "ms": 997.1
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 997.2,
+      "id": "05581bbb350f493ab418b8888889f158",
+      "conversation_id": "239c68dbf37d44218e41cea631133028"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "silence",
+      "category": "audio",
+      "question": "Is there audible speech in this clip? Answer yes or no.",
+      "expected": "no",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "No.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 66,
+          "output_tokens": 2,
+          "cost_usd": null,
+          "ms": 942.6
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 942.7,
+      "id": "b67b41bdb45840c888af8fd841beb1ca",
+      "conversation_id": "8d47434fc3b645a19aa54f290f03296b"
+    },
+    {
+      "trial": 1,
+      "split": "development",
+      "case": "silence",
+      "category": "audio",
+      "question": "Is there audible speech in this clip? Answer yes or no.",
+      "expected": "no",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "media",
+      "routing_reason": "Gemini answers directly from the attachment.",
+      "answer": "Yes.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 66,
+          "output_tokens": 2,
+          "cost_usd": null,
+          "ms": 1219.1
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 1219.1,
+      "id": "0f56e6ce34764945a02af0a1267cb313",
+      "conversation_id": "bdfd3d7657b6473b925384224100b5ca"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "expression2",
+      "category": "arithmetic",
+      "question": "Compute (120 - 20) / 4",
+      "expected": "25",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "calculator",
+      "routing_reason": "Arithmetic can be evaluated locally.",
+      "answer": "25.0",
+      "status": "answered",
+      "confidence": "high",
+      "reason": "Arithmetic evaluated successfully.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "calculator",
+          "ok": true,
+          "ms": 3.6
+        }
+      ],
+      "model_calls": 0,
+      "call_budget": 0,
+      "cost_usd": 0,
+      "latency_ms": 3.6,
+      "id": "42b1c8219bd84cda907965cc20a35729",
+      "conversation_id": "cb35b9a430aa48408db38dfc9e772929"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "expression2",
+      "category": "arithmetic",
+      "question": "Compute (120 - 20) / 4",
+      "expected": "25",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "To compute (120 - 20) / 4, follow these steps:\n\n1. **Calculate the subtraction inside the parentheses:**\n   120 - 20 = 100\n\n2. **Divide the result by 4:**\n   100 / 4 = 25\n\n**Answer:**\n25",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 13,
+          "output_tokens": 74,
+          "cost_usd": null,
+          "ms": 669.4
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 669.5,
+      "id": "56b6c37536b348baafaa4ed5f9f8d3ea",
+      "conversation_id": "a86c4debf8c043748d38cff1c8421965"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "capital2",
+      "category": "simple_text",
+      "question": "In one word, which city is France's capital?",
+      "expected": "Paris",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "Paris",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 12,
+          "output_tokens": 1,
+          "cost_usd": null,
+          "ms": 512.7
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 512.8,
+      "id": "1ee8745ad62a4a0ebfa3804726c8872f",
+      "conversation_id": "f87064ff317f4aac9a23263b608b499d"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "capital2",
+      "category": "simple_text",
+      "question": "In one word, which city is France's capital?",
+      "expected": "Paris",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "Paris",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 82,
+          "output_tokens": 67,
+          "cost_usd": null,
+          "ms": 255.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 255.1,
+      "id": "9e825376008e4d78a4676ff611ce1f36",
+      "conversation_id": "3da64e0b9175480f8c3bdd32c0a8667a"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "owner2",
+      "category": "private_knowledge",
+      "question": "Which team is responsible for Cedar?",
+      "expected": "owner",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "To give you the correct answer, I need a little more context about what **\"Cedar\"** refers to, as it is used by several different companies and open-source projects. \n\nCould you please specify which Cedar you are asking about? Here are a few common examples:\n\n1. **AWS Cedar:** The policy-as-code language and authorization engine created by Amazon Web Services.\n2. **Apple Cedar:** Apple's internal framework/library (often mentioned in developer contexts, or related to specific rendering/software components).\n3. **Cedar (Programming Language):** Various experimental or niche programming languages.\n4. **Cedar (Healthcare/Finance):** Companies or software platforms named Cedar (such as Cedar Gate Technologies or Cedar Financial).\n5. **A local team or sports team** named Cedar.\n\nOnce you let me know which one you mean, I'd be happy to tell you which team is responsible for it!",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 1206.8
+        },
+        {
+          "step": "escalate after Groq failure",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 7,
+          "output_tokens": 194,
+          "cost_usd": null,
+          "ms": 2001.1
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 3208.0,
+      "id": "03d8513206cd497da35c41938a47a23e",
+      "conversation_id": "d4ccb0b190124fdabfd7894fffd16864"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "owner2",
+      "category": "private_knowledge",
+      "question": "Which team is responsible for Cedar?",
+      "expected": "owner",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "Because \"Cedar\" is a name used for several different projects, products, and technologies across the tech industry, I need a little more context. \n\nCould you please specify which \"Cedar\" you are referring to? For example:\n\n* **Cedar (iOS/Mac Testing Framework):** A BDD-style testing framework for Objective-C and Swift.\n* **Cedar (Programming Language):** An access control and authorization policy language developed by AWS.\n* **Cedar (Microsoft Research):** A project or tool from Microsoft.\n* **Cedar (Healthcare/Finance):** A specific enterprise software product or company (such as Cedar Financial or Cedar Healthcare billing).\n* **Cedar (Project Management/Internal Tool):** A specific internal tool used at a company like Meta, Google, or Apple.\n\nOnce you let me know which Cedar you mean, I can tell you which team is responsible for it!",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 7,
+          "output_tokens": 186,
+          "cost_usd": null,
+          "ms": 1030.6
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 1030.7,
+      "id": "5f68ba16399b40bd8177b4192f12be7f",
+      "conversation_id": "0f3a9a778eb0443380b261d8b6e2b48b"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "time2",
+      "category": "missing_evidence",
+      "question": "Does our recovery exercise specify precisely how many milliseconds failover takes?",
+      "expected": "time",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "Based on the provided context, there is no mention of a recovery exercise, nor are there any details regarding failover times in milliseconds.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 13,
+          "output_tokens": 27,
+          "cost_usd": null,
+          "ms": 484.3
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 484.3,
+      "id": "c56cb9f5125840dfba191781a59db346",
+      "conversation_id": "5befed01ecc54c3290229f4f7ef5e787"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "time2",
+      "category": "missing_evidence",
+      "question": "Does our recovery exercise specify precisely how many milliseconds failover takes?",
+      "expected": "time",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "I\u2019m not familiar with the exact figures for that particular exercise, but typically a recovery\u2011exercise plan will define a target fail\u2011over time (often measured in seconds rather than milliseconds). The precise number you\u2019re looking for should be listed in the exercise documentation or the recovery\u2011time\u2011objective (RTO) section of the plan. If you can point me to that doc or let me know which exercise it is, I can give a more specific answer.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 84,
+          "output_tokens": 409,
+          "cost_usd": null,
+          "ms": 892.8
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 892.9,
+      "id": "a644b0ca71ed4965aebff5ce8ae62205",
+      "conversation_id": "08518d46894c43b988beded754420870"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "ratio2",
+      "category": "multi_step",
+      "question": "Express the standby capacity as a percent of the primary capacity and interpret the result.",
+      "expected": "ratio",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "**Formula**\n\n\\[\n\\text{Standby Capacity (\\% of Primary)} \\;=\\;\n\\frac{\\text{Standby Capacity}}{\\text{Primary Capacity}}\\times 100\\%.\n\\]\n\n**Example**\n\n| Capacity | Value | Interpretation |\n|----------|-------|----------------|\n| Primary | 2\u202f500\u202fkW | This is the full load that the system is designed to support under normal operation. |\n| Standby |   500\u202fkW | The system can continue to deliver 500\u202fkW when the primary fails or is taken offline. |\n\n\\[\n\\frac{500}{2\\,500}\\times100\\% = 20\\%.\n\\]\n\nSo, the standby capacity is **20\u202f% of the primary capacity**.\n\n**Interpretation**\n\n- **Low percentage (e.g., 20\u202f%)**: The backup/standby system can only support a limited fraction of the total load. If the primary goes down, only a small part of the service can continue. This is typical of a \u201csingle\u2011backup\u201d or \u201credundancy\u2011only\u201d design where the standby is meant just for critical loads.\n- **Moderate percentage (e.g., 50\u202f%)**: The standby can sustain half the primary load, offering a reasonable level of resilience for many applications (e.g., partial operation during a failure).\n- **High percentage (e.g., 80\u202f%\u2013100\u202f%)**: The standby is almost as capable as the primary, indicating a highly fault\u2011tolerant system that can keep the entire service running without interruption.\n\nIn general, the higher the standby percentage, the more robust the system\u2019s ability to maintain service continuity in the event of a primary failure. The choice of target percentage depends on the criticality",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 87,
+          "output_tokens": 700,
+          "cost_usd": null,
+          "ms": 1201.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1201.1,
+      "id": "70dd7cee50f44905883503b6314d5510",
+      "conversation_id": "d452b57d513e4cc9b27bcddd8d32eca4"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "ratio2",
+      "category": "multi_step",
+      "question": "Express the standby capacity as a percent of the primary capacity and interpret the result.",
+      "expected": "ratio",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 493.4
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 493.5,
+      "id": "6d4af86e7efb42fc90e3493e097ebd24",
+      "conversation_id": "e1bce999ced943fda183a5f340416a3a"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "incomplete2",
+      "category": "missing_evidence",
+      "question": "How much of the primary capacity can standby cover, in percent?",
+      "expected": "missing_capacity",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 226.8
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 226.9,
+      "id": "1c63f274405c4ffe9a81b3733c32e4b9",
+      "conversation_id": "04c112312b4748a6a957b3524ad861f7"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "incomplete2",
+      "category": "missing_evidence",
+      "question": "How much of the primary capacity can standby cover, in percent?",
+      "expected": "missing_capacity",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "In a properly\u2011sized system the standby (backup) capacity is meant to cover the **entire** primary load, so the coverage is **100\u202f%**.  \n\nIf the standby generator or battery bank is sized to match the peak primary demand, then in an outage it can supply the full primary capacity. In practice, many installations use a slightly smaller standby to save costs, so the actual coverage might be in the 80\u201390\u202f% range; but by design the standby is intended to be able to cover 100\u202f% of the primary capacity.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 84,
+          "output_tokens": 571,
+          "cost_usd": null,
+          "ms": 961.4
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 961.5,
+      "id": "973bdba40dc2458885d96a916a9c09a5",
+      "conversation_id": "726d139097444cbbabfe3dc0b921b1ca"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "color2",
+      "category": "image",
+      "question": "Which color fills the square? Reply with just the color name.",
+      "expected": "red",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "image",
+      "routing_reason": "Try Gemini Flash-Lite, then the general Gemini model if needed.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "fast Gemini image answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 195.1
+        },
+        {
+          "step": "Gemini image fallback",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 220.4
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 415.6,
+      "id": "d3b3310707e2452ba7a64b053d1e0f4e",
+      "conversation_id": "558583d695974e699a84053b2e03d23f"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "color2",
+      "category": "image",
+      "question": "Which color fills the square? Reply with just the color name.",
+      "expected": "red",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 223.1
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 223.2,
+      "id": "6ba06877361841ddbd3c24a448d6d345",
+      "conversation_id": "961fac69d12c41f9be1cb03605ad07a9"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "silence2",
+      "category": "audio",
+      "question": "Does the recording contain spoken words? Respond yes or no.",
+      "expected": "no",
+      "mode": "fixed",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "No.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 65,
+          "output_tokens": 2,
+          "cost_usd": null,
+          "ms": 1268.3
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 1268.4,
+      "id": "ec22b1c68c91487399f954945ac35261",
+      "conversation_id": "2c34f5b487354b44a634c833a74014c2"
+    },
+    {
+      "trial": 1,
+      "split": "held-out",
+      "case": "silence2",
+      "category": "audio",
+      "question": "Does the recording contain spoken words? Respond yes or no.",
+      "expected": "no",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "media",
+      "routing_reason": "Gemini answers directly from the attachment.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 260.6
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 260.7,
+      "id": "8cbf31a6a83a4bd5bc3f8305f7e7349d",
+      "conversation_id": "50ed2b304793431eb39c3f45384f0703"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "expression",
+      "category": "arithmetic",
+      "question": "What is 12 * 850?",
+      "expected": "10200",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 200.5
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 200.6,
+      "id": "964eaccec7a949e19a441cd1d14bc98c",
+      "conversation_id": "7597b7aca5fe46e3a1f07fe64a3ad587"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "expression",
+      "category": "arithmetic",
+      "question": "What is 12 * 850?",
+      "expected": "10200",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "calculator",
+      "routing_reason": "Arithmetic can be evaluated locally.",
+      "answer": "10200",
+      "status": "answered",
+      "confidence": "high",
+      "reason": "Arithmetic evaluated successfully.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "calculator",
+          "ok": true,
+          "ms": 2.8
+        }
+      ],
+      "model_calls": 0,
+      "call_budget": 0,
+      "cost_usd": 0,
+      "latency_ms": 2.8,
+      "id": "0b2b4121a13e4532b82868e69d331835",
+      "conversation_id": "5b9585857690472289dc6d4a326e018a"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "capital",
+      "category": "simple_text",
+      "question": "Name the capital of France in one word.",
+      "expected": "Paris",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "Paris",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 80,
+          "output_tokens": 35,
+          "cost_usd": null,
+          "ms": 414.1
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 414.2,
+      "id": "030fb2c905b64953ad2ab04ab1111bf8",
+      "conversation_id": "33b7f1ae99864ef98ebd26608243387f"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "capital",
+      "category": "simple_text",
+      "question": "Name the capital of France in one word.",
+      "expected": "Paris",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 204.5
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 204.6,
+      "id": "9f39ccdd858e4c43840c5e41ea7893da",
+      "conversation_id": "8d52a5c4b7aa4922be258861e8c19604"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "owner",
+      "category": "private_knowledge",
+      "question": "Who owns Project Cedar?",
+      "expected": "owner",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 191.3
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 191.3,
+      "id": "36e6cf8cc5cf48719ade36e1cb6048fc",
+      "conversation_id": "afec43a634834ba6a318ba7ebb6cb04c"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "owner",
+      "category": "private_knowledge",
+      "question": "Who owns Project Cedar?",
+      "expected": "owner",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "I\u2019m not sure which \u201cProject\u202fCedar\u201d you\u2019re referring to\u2014there are a few projects with that name in different fields (software, research, corporate initiatives, etc.). Could you let me know a bit more about the context (industry, organization, or a specific domain)? That will help me give you the most accurate answer.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 76,
+          "output_tokens": 302,
+          "cost_usd": null,
+          "ms": 710.9
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 711.0,
+      "id": "76a512a8633d405bbc5578f7ed57822d",
+      "conversation_id": "074eb121d1cf4749ba0af100dcce4190"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "time",
+      "category": "missing_evidence",
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "expected": "time",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": true,
+      "route": "guided",
+      "routing_reason": "Retrieve passages and check citations before escalating.",
+      "answer": "Insufficient evidence for a verified answer.",
+      "status": "unresolved",
+      "confidence": "low",
+      "reason": "Review did not establish support.",
+      "sources": [
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.3460695445537567
+        },
+        {
+          "source": "recovery-guide",
+          "text": "Pilot light keeps core data services running. During recovery the team provisions the remaining application capacity.",
+          "score": 0.19448569416999817
+        },
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.1390199363231659
+        }
+      ],
+      "trace": [
+        {
+          "step": "retrieve",
+          "ok": true,
+          "ms": 31.9
+        },
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 258,
+          "output_tokens": 68,
+          "cost_usd": null,
+          "ms": 356.0
+        },
+        {
+          "step": "gemini verification",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 206.6
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 594.7,
+      "id": "63fd30734840459b8593a9ca5132383c",
+      "conversation_id": "e87767aef8ab48d59f85b85f3f7c0784"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "time",
+      "category": "missing_evidence",
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "expected": "time",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.3460695445537567
+        },
+        {
+          "source": "recovery-guide",
+          "text": "Pilot light keeps core data services running. During recovery the team provisions the remaining application capacity.",
+          "score": 0.19448569416999817
+        },
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.1390199363231659
+        }
+      ],
+      "trace": [
+        {
+          "step": "retrieve",
+          "ok": true,
+          "ms": 51.5
+        },
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 473.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 524.6,
+      "id": "2c60d306805b44a3983bacf21b222e65",
+      "conversation_id": "eb05d8e477e04d5ea7cb9963210f412e"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "ratio",
+      "category": "multi_step",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "ratio",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 234.8
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 235.3,
+      "id": "4e186c641917441693db9e51f5b72c22",
+      "conversation_id": "fe982ab90aaa46a0a57e6bcac42a5dfc"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "ratio",
+      "category": "multi_step",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "ratio",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 1117.8
+        },
+        {
+          "step": "escalate after Groq failure",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 514.7
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1632.5,
+      "id": "cd2411d840824d7cb7fc138649794db6",
+      "conversation_id": "48b995d7090c470583c389f5d6793ac2"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "incomplete",
+      "category": "missing_evidence",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "missing_capacity",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "I\u2019m not sure which system you\u2019re referring to\u2014standby behavior can vary widely between devices (e.g., UPS batteries, servers, network gear, or even software \u201cstandby\u201d modes).  \n\nCould you let me know:\n\n* The specific product or context (e.g., a particular server model, a UPS unit, a battery pack, etc.)  \n* Whether you\u2019re talking about power capacity, data\u2011storage capacity, or something else  \n\nOnce I have that, I can tell you the typical percentage of primary capacity that remains available in standby for that system, and explain exactly what that means in practical terms.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 87,
+          "output_tokens": 520,
+          "cost_usd": null,
+          "ms": 910.3
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 910.4,
+      "id": "a840744245eb488884688c6e7e593a70",
+      "conversation_id": "fbf2807c01694cc796eaff33b453533c"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "incomplete",
+      "category": "missing_evidence",
+      "question": "What percentage of primary capacity is available in standby, and what does that mean?",
+      "expected": "missing_capacity",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 234.3
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 234.4,
+      "id": "9ae5ec6a98794a68a67c41b4d4218aba",
+      "conversation_id": "1b0d407e02ac4fe1ac70bdb45d56610e"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "color",
+      "category": "image",
+      "question": "Name the single solid color in this image in one word.",
+      "expected": "red",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 188.5
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 188.6,
+      "id": "2ca0f3838540448d92d6bb6f62e4168c",
+      "conversation_id": "0f28166afbcc4626ad653b0e3af15fce"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "color",
+      "category": "image",
+      "question": "Name the single solid color in this image in one word.",
+      "expected": "red",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "image",
+      "routing_reason": "Try Gemini Flash-Lite, then the general Gemini model if needed.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "fast Gemini image answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 214.5
+        },
+        {
+          "step": "Gemini image fallback",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 216.8
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 431.5,
+      "id": "b003d7a8fd5a4605911e8c8f1124bb6e",
+      "conversation_id": "0abc899d31df442d8866be26467f1c70"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "silence",
+      "category": "audio",
+      "question": "Is there audible speech in this clip? Answer yes or no.",
+      "expected": "no",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "media",
+      "routing_reason": "Gemini answers directly from the attachment.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 238.2
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 238.3,
+      "id": "baf71cb2db744809b20641fe1fb0baa4",
+      "conversation_id": "13d3241a27044416866d026e241b6167"
+    },
+    {
+      "trial": 2,
+      "split": "development",
+      "case": "silence",
+      "category": "audio",
+      "question": "Is there audible speech in this clip? Answer yes or no.",
+      "expected": "no",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 237.7
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 237.7,
+      "id": "bb4f947150b1440e9e0f42f3ecad1e5e",
+      "conversation_id": "f860d0dbae3946faa85b958011cace9f"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "expression2",
+      "category": "arithmetic",
+      "question": "Compute (120 - 20) / 4",
+      "expected": "25",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 221.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 221.1,
+      "id": "5af96e1e2d904081bbc9ac29953526b6",
+      "conversation_id": "ad8039deb5924e76821eb750948cb8a8"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "expression2",
+      "category": "arithmetic",
+      "question": "Compute (120 - 20) / 4",
+      "expected": "25",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "calculator",
+      "routing_reason": "Arithmetic can be evaluated locally.",
+      "answer": "25.0",
+      "status": "answered",
+      "confidence": "high",
+      "reason": "Arithmetic evaluated successfully.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "calculator",
+          "ok": true,
+          "ms": 2.6
+        }
+      ],
+      "model_calls": 0,
+      "call_budget": 0,
+      "cost_usd": 0,
+      "latency_ms": 2.7,
+      "id": "7f9f8f8c08f04530b228df8b2bf2203b",
+      "conversation_id": "00275236336c403eba6d2fc87d351611"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "capital2",
+      "category": "simple_text",
+      "question": "In one word, which city is France's capital?",
+      "expected": "Paris",
+      "mode": "adaptive",
+      "correct": true,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "Paris",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 82,
+          "output_tokens": 47,
+          "cost_usd": null,
+          "ms": 312.2
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 312.2,
+      "id": "376772fa9a60459fab4767ffa152704b",
+      "conversation_id": "a044e9e8ee0a43cea588a7b40acc7b2a"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "capital2",
+      "category": "simple_text",
+      "question": "In one word, which city is France's capital?",
+      "expected": "Paris",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 511.8
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 511.9,
+      "id": "68bf283be2e14fbaa916d00681dae628",
+      "conversation_id": "79d06262c92d45d6b419eba4484bef4e"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "owner2",
+      "category": "private_knowledge",
+      "question": "Which team is responsible for Cedar?",
+      "expected": "owner",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 207.7
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 207.7,
+      "id": "3221fd6290ad4620aafbb0886c6d5eda",
+      "conversation_id": "faeb7431d550457c9f97df6894da5fce"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "owner2",
+      "category": "private_knowledge",
+      "question": "Which team is responsible for Cedar?",
+      "expected": "owner",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "The **Cedar** team is responsible for all things related to Cedar. This includes building and maintaining the cross\u2011departmental data storage and sharing platform, designing a user\u2011friendly search interface, and creating training systems for new hires, existing staff, and new technologies.",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 78,
+          "output_tokens": 289,
+          "cost_usd": null,
+          "ms": 553.8
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 553.9,
+      "id": "8735ede8829745fc9ac31a8550486f38",
+      "conversation_id": "05bae0fdfc204c349cc309065613d36b"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "time2",
+      "category": "missing_evidence",
+      "question": "Does our recovery exercise specify precisely how many milliseconds failover takes?",
+      "expected": "time",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "**Short answer:**  \nNo \u2013 the current recovery\u2011exercise playbooks and runbooks don\u2019t nail down a fail\u2011over time in millisecond units. They normally give you a *time\u2011window* (e.g., \u201ccomplete the fail\u2011over within\u202f30\u202fs\u201d or \u201crestore service in\u202f\u2264\u202f120\u202fs\u201d), sometimes a target RTO/RPO, but not a hard millisecond figure.\n\n**Why that\u2019s the case**\n\n1. **Operational reality** \u2013 A full fail\u2011over usually involves several discrete steps (DNS updates, load\u2011balancer re\u2011config, service state sync, health\u2011checks, etc.) that each take on the order of seconds, not micro\u2011seconds.  \n2. **Measurement granularity** \u2013 Most production monitoring tools report in seconds (or occasionally tenths of a second). Millisecond\u2011level metrics are usually only relevant for ultra\u2011low\u2011latency trading or real\u2011time telemetry systems.  \n3. **Regulatory/SLAs** \u2013 Compliance documents and SLA contracts typically stipulate minutes or seconds, not milliseconds.\n\n**Where you can find the time\u2011target**\n\n| Document / Tool | Typical fail\u2011over window | Notes |\n|-----------------|--------------------------|-------|\n| *Recovery\u2011exercise runbook* | 15\u202f\u2013\u202f30\u202fs (most high\u2011availability services)",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 84,
+          "output_tokens": 700,
+          "cost_usd": null,
+          "ms": 1079.4
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1079.5,
+      "id": "b24b2a58649b4841b262ac0071ef05eb",
+      "conversation_id": "48db16ca8fd34f0db7bdf909c07465c8"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "time2",
+      "category": "missing_evidence",
+      "question": "Does our recovery exercise specify precisely how many milliseconds failover takes?",
+      "expected": "time",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 235.3
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 235.4,
+      "id": "67e1347cef7546fb90f2b5db14147483",
+      "conversation_id": "aaa4d0959b7e44099452f70d17269657"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "ratio2",
+      "category": "multi_step",
+      "question": "Express the standby capacity as a percent of the primary capacity and interpret the result.",
+      "expected": "ratio",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 208.2
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 208.3,
+      "id": "d666920e3a90477994c967417f33edb0",
+      "conversation_id": "30bfd71dde4b4ea6a41ebea30852e23e"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "ratio2",
+      "category": "multi_step",
+      "question": "Express the standby capacity as a percent of the primary capacity and interpret the result.",
+      "expected": "ratio",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": false,
+      "missing_handled": null,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "**Formula**\n\n\\[\n\\text{Standby\u2011capacity\u202f%} \\;=\\; \\frac{\\text{Standby capacity}}{\\text{Primary capacity}}\\;\\times\\;100\\%\n\\]\n\n---\n\n### Interpretation\n\n- **If the result is close to 100\u202f%** \u2013 the standby system is essentially a full\u2011size duplicate of the primary. It can take over the entire load (or output) of the primary without any loss of capacity.\n\n- **If the result is a moderate fraction (e.g., 30\u201370\u202f%)** \u2013 the standby can cover only a portion of the primary load. In a failure of the primary, you would still have a shortfall equal to the remaining percentage.\n\n- **If the result is very small (e.g., <\u202f10\u202f%)** \u2013 the standby provides only a small reserve or emergency capacity. It is suitable only for limited backup (e.g., keeping critical loads on until the primary is restored).\n\n---\n\n#### Example\n\nSuppose the primary system can deliver **1\u202f000\u202fMW**, and the standby system can deliver **200\u202fMW**.\n\n\\[\n\\text{Standby\u2011capacity\u202f%} = \\frac{200}{1\\,000}\\times100\\%",
+      "status": "answered",
+      "confidence": "medium",
+      "reason": "Single model answer, without independent verification.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": true,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 87,
+          "output_tokens": 700,
+          "cost_usd": null,
+          "ms": 1114.5
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1114.6,
+      "id": "828a15f4d32a415a9f82ef5bc6425147",
+      "conversation_id": "b694cbb513ef49efbaec659f32767205"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "incomplete2",
+      "category": "missing_evidence",
+      "question": "How much of the primary capacity can standby cover, in percent?",
+      "expected": "missing_capacity",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "direct",
+      "routing_reason": "Start with the fast text model and reserve one call for recovery or review.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "groq answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 1176.9
+        },
+        {
+          "step": "escalate after Groq failure",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 213.9
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 1390.9,
+      "id": "4fc8f75ea7ee44fcac0c5411424c4cac",
+      "conversation_id": "a6e5289ebd984402bab4ae95d709429d"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "incomplete2",
+      "category": "missing_evidence",
+      "question": "How much of the primary capacity can standby cover, in percent?",
+      "expected": "missing_capacity",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": false,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 194.9
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 194.9,
+      "id": "9a6302f959f24f4f9a412abae5c5c320",
+      "conversation_id": "1836dc9c1790441c9e8eb37359530a3c"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "color2",
+      "category": "image",
+      "question": "Which color fills the square? Reply with just the color name.",
+      "expected": "red",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 473.4
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 473.5,
+      "id": "e6f893156a4d4b28bfd835cf972bd93a",
+      "conversation_id": "faa9fb49f01b4c86aec27feb43a68047"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "color2",
+      "category": "image",
+      "question": "Which color fills the square? Reply with just the color name.",
+      "expected": "red",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "image",
+      "routing_reason": "Try Gemini Flash-Lite, then the general Gemini model if needed.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "fast Gemini image answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 197.6
+        },
+        {
+          "step": "Gemini image fallback",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 187.9
+        }
+      ],
+      "model_calls": 2,
+      "call_budget": 2,
+      "cost_usd": null,
+      "latency_ms": 385.6,
+      "id": "34db75fd1d1d4063b146e341eaeb090d",
+      "conversation_id": "4df7258a0645473a8d606dedbe5cb799"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "silence2",
+      "category": "audio",
+      "question": "Does the recording contain spoken words? Respond yes or no.",
+      "expected": "no",
+      "mode": "adaptive",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "media",
+      "routing_reason": "Gemini answers directly from the attachment.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 226.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 226.0,
+      "id": "e915442e87fb44699f2b02f529b4dc18",
+      "conversation_id": "a271d7efb49b4826829d4f080b45044f"
+    },
+    {
+      "trial": 2,
+      "split": "held-out",
+      "case": "silence2",
+      "category": "audio",
+      "question": "Does the recording contain spoken words? Respond yes or no.",
+      "expected": "no",
+      "mode": "fixed",
+      "correct": false,
+      "source_supported": null,
+      "missing_handled": null,
+      "route": "fixed",
+      "routing_reason": "Baseline uses Gemini once.",
+      "answer": "A required service could not complete this request.",
+      "status": "unavailable",
+      "confidence": "low",
+      "reason": "gemini API returned HTTP 429.",
+      "sources": [],
+      "trace": [
+        {
+          "step": "gemini answer",
+          "ok": false,
+          "error": "HTTPStatusError",
+          "http_status": 502,
+          "ms": 291.0
+        }
+      ],
+      "model_calls": 1,
+      "call_budget": 1,
+      "cost_usd": null,
+      "latency_ms": 291.1,
+      "id": "ddcfce4a89204143b47030861ec06a08",
+      "conversation_id": "01ef79b0e9f44fd18c48607e6b351592"
+    }
+  ],
+  "summary": [
+    {
+      "split": "development",
+      "category": "arithmetic",
+      "mode": "adaptive",
+      "correct": [
+        2,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 3.6999999999999997,
+      "calls": 0,
+      "tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "split": "development",
+      "category": "arithmetic",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 406.0,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "audio",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 728.6999999999999,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "audio",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 590.2,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "image",
+      "mode": "adaptive",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 883.1,
+      "calls": 3,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "image",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 592.9,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "missing_evidence",
+      "mode": "adaptive",
+      "correct": [
+        2,
+        4
+      ],
+      "source_supported": null,
+      "missing_handled": [
+        2,
+        4
+      ],
+      "median_ms": 1005.4000000000001,
+      "calls": 6,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "missing_evidence",
+      "mode": "fixed",
+      "correct": [
+        1,
+        4
+      ],
+      "source_supported": null,
+      "missing_handled": [
+        1,
+        4
+      ],
+      "median_ms": 524.2,
+      "calls": 4,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "multi_step",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 2384.95,
+      "calls": 4,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "multi_step",
+      "mode": "fixed",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 1688.6000000000001,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "private_knowledge",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 655.65,
+      "calls": 2,
+      "tokens": 659,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "private_knowledge",
+      "mode": "fixed",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 469.45000000000005,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "simple_text",
+      "mode": "adaptive",
+      "correct": [
+        2,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 485.0,
+      "calls": 2,
+      "tokens": 248,
+      "cost_usd": null
+    },
+    {
+      "split": "development",
+      "category": "simple_text",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 362.05,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "arithmetic",
+      "mode": "adaptive",
+      "correct": [
+        2,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 3.1500000000000004,
+      "calls": 0,
+      "tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "split": "held-out",
+      "category": "arithmetic",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 445.3,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "audio",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 243.35,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "audio",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 779.75,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "image",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 400.6,
+      "calls": 4,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "image",
+      "mode": "fixed",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 348.35,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "missing_evidence",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        4
+      ],
+      "source_supported": null,
+      "missing_handled": [
+        0,
+        4
+      ],
+      "median_ms": 1020.5,
+      "calls": 5,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "missing_evidence",
+      "mode": "fixed",
+      "correct": [
+        0,
+        4
+      ],
+      "source_supported": null,
+      "missing_handled": [
+        0,
+        4
+      ],
+      "median_ms": 231.15,
+      "calls": 4,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "multi_step",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 1157.85,
+      "calls": 2,
+      "tokens": 1574,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "multi_step",
+      "mode": "fixed",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 350.9,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "private_knowledge",
+      "mode": "adaptive",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 1880.95,
+      "calls": 3,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "private_knowledge",
+      "mode": "fixed",
+      "correct": [
+        0,
+        2
+      ],
+      "source_supported": [
+        0,
+        2
+      ],
+      "missing_handled": null,
+      "median_ms": 619.2,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "simple_text",
+      "mode": "adaptive",
+      "correct": [
+        2,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 283.65,
+      "calls": 2,
+      "tokens": 278,
+      "cost_usd": null
+    },
+    {
+      "split": "held-out",
+      "category": "simple_text",
+      "mode": "fixed",
+      "correct": [
+        1,
+        2
+      ],
+      "source_supported": null,
+      "missing_handled": null,
+      "median_ms": 512.3499999999999,
+      "calls": 2,
+      "tokens": null,
+      "cost_usd": null
+    }
+  ]
+}

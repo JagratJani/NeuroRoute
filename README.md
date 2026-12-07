@@ -25,7 +25,27 @@ First-time setup needs internet for packages, images and the MiniLM weights. War
 docker compose exec tools python -c "import httpx; r=httpx.post('http://localhost:8000/retrieve',json={'text':'Who owns Project Cedar?'},timeout=300); r.raise_for_status(); print(r.json()[0])"
 ```
 
-Choose **Search knowledge files** or mention the guide in a question. Upload a small PNG, JPEG, WAV, or MP3 to use Gemini for media. Running `docker compose down` stops the services and preserves named volumes.
+Choose **Search knowledge files** to force retrieval. Adaptive also recognizes named projects and internal topics from the indexed corpus. Upload a small PNG, JPEG, WAV, or MP3 to use Gemini for media. Running `docker compose down` stops the services and preserves named volumes.
+
+## Accounts and chat history
+
+Follow-up questions use up to six recent question-and-answer pairs from the selected chat, including after reopening it from History. Both modes receive the saved text in order. For example, after describing a photo of a cricket bat, ask “What is famous about this sport?” A new chat starts with empty context. Reattach the original image or recording if the next question requires a detail the earlier answer did not describe. Document follow-ups retrieve passages again for the current question.
+
+Open the workspace and select **Sign up**. Enter an email and a password of at least 10 characters. Registration signs you in immediately. Use **New chat** to start another conversation and **History** to reopen one, continue it or inspect a previous answer's saved metrics. Each new question gets its own plan and budget. Logging out clears the workspace and revokes that browser session.
+
+The API stores normalized unique emails, Argon2id password hashes and hashes of random session tokens in SQLite. The host-only HttpOnly cookie uses SameSite=Strict. Sessions last seven days by default. Set `SESSION_TTL_SECONDS` to adjust the lifetime. For deployment behind a same-origin HTTPS reverse proxy, set `COOKIE_SECURE=true` in Compose's environment or project .env and recreate the api container. Local HTTP uses the default false setting. Keep the frontend and /api on the same origin.
+
+API clients register or log in at `POST /auth/register` or `POST /auth/login` with JSON email and password fields. Keep the response cookie in a cookie jar. All POST requests, including authentication and /ask, require the custom `X-NeuroRoute-CSRF: 1` header. The server does not grant cross-origin CORS access. Use `GET /auth/me` to check a session and `POST /auth/logout` to end it. Through Vite or nginx, prefix API paths with /api.
+
+SQLite migrates in place on startup. Existing unowned runs remain in the volume and are inaccessible through account endpoints. Conversation history contains question text, answers, retrieved passages and links to original runs. Uploaded file bytes are not retained. The HTTP smoke test and benchmark register fresh test accounts in the selected database.
+
+### Continue with Google
+
+Use a Google OAuth **Web application** client. In Google Cloud, add `http://localhost:8501/auth/google/callback` to its authorized redirect URIs. Add `http://localhost` and `http://localhost:8501` to its authorized JavaScript origins for password-account linking. For deployment, use the public HTTPS origin and its exact callback URI.
+
+In the project `.env`, set `VITE_GOOGLE_CLIENT_ID` and the server-side `GOOGLE_CLIENT_SECRET` from that same web client. Set `GOOGLE_REDIRECT_URI` to the registered callback URI (defaults to the localhost URI above). A standalone API reads the client ID from `GOOGLE_CLIENT_ID`. Run `docker compose up --build -d --wait` and open NeuroRoute at the origin you registered. Clicking **Log in with Google** or **Sign up with Google** opens the account chooser in the current tab. [Google OpenID Connect documentation](https://developers.google.com/identity/openid-connect/openid-connect)
+
+Sign up creates a new account. Login requires an existing Google subject link. To add Google to a password account, log in with your password, click your email in the header, confirm your password under **Link Google**, and choose a verified Google identity with the same email. The original account owns the chats and runs. Google requests expire after five minutes and each callback consumes its state once.
 
 ## Frontend development
 
@@ -42,31 +62,23 @@ Use Enter to send and Shift+Enter for a new line. Drag the divider or focus it a
 | inference | Translate a shared request into Groq or Gemini REST calls using HTTPX, normalize usage, calculate estimated model cost. |
 | tools | Evaluate short arithmetic expressions and retrieve relevant paragraphs with a local Sentence Transformers model. |
 
-Docker Compose handles process orchestration, health checks, private networking and volumes. A typed Python planner and execution state machine handle decisions inside each request. This version uses explicit heuristics. A request's outcome can trigger a different next step. Policy weights do not train themselves from traffic.
+Docker Compose handles process orchestration, health checks, private networking and volumes. A typed Python planner and execution state machine handle decisions inside each request. The router combines local rules with schema-validated model plans. A request's outcome can trigger a different next step. Policy weights do not train themselves from traffic.
 
-SQLite in WAL mode suits one orchestrator and one machine. It stores timings, decisions, model identifiers, token counts and outcomes. The service omits prompts, uploads, answers and retrieved passages from persisted traces. The tools service embeds bundled UTF-8 text files in `knowledge/` by paragraph, and ranks normalized vectors by dot product. Add documents there and rebuild the tools image. The corpus is intended for a small demo.
+SQLite in WAL mode suits one orchestrator and one machine. It stores timings, decisions, model identifiers, token counts and outcomes. Plan inputs, execution outcomes and supporting quotes are saved with the owner's run. Uploaded bytes are discarded after the request. The tools service embeds bundled UTF-8 text files in `knowledge/` by paragraph, and ranks normalized vectors by dot product. Add documents there and rebuild the tools image. The corpus is intended for a small demo.
 
 ## Decision policy
 
-LangGraph chooses a workflow before the request makes any model calls. For a question such as
-“How many services AWS provides and multiply them by 6”, one model resolves the count.
-The graph invokes the calculator only if the answer yields an exact integer. You can supply a knowledge
-file for a dated count. Without one, the count comes from the model's knowledge.
-For “Give me the definition of AWS and explain Docker in detail”, the graph uses a short Groq
-call for the definition, then Gemini for the detailed explanation. Requests that fit a single route
-use that route directly. The trace shows all model and tool calls in execution order.
+Adaptive estimates retrieval, numeric inputs, media, answer depth, verification and subtask dependencies. Requests with a known structure compile locally to a Pydantic plan. Ambiguous compositions can spend one Groq call to propose a plan using the same operations. The validator checks earlier dependencies, types, unique IDs and an eight-step limit. A malformed proposal falls back to the bounded local plan. LangGraph advances after each result and can stop early.
 
-| Request | Initial plan | Check and stopping rule |
-| --- | --- | --- |
-| Arithmetic expression with optional “what is”, “compute”, or “calculate” | Local calculator | Evaluate allowed numeric operations or report invalid input. |
-| Short general text | Groq | Return a direct answer at medium confidence. On a provider failure or explicit uncertainty, use the remaining call for fallback or verification. |
-| Document question | Retrieve, then answer using the passages | Return a confident draft that cites a retrieved source. Otherwise allow up to eight seconds for verification. |
-| Complex text, such as a comparison | Gemini followed by Groq for review | Accept a supported review or report insufficient evidence. |
-| Image | Gemini Flash-Lite reads the attachment | Allow 12 seconds for the first attempt. On a timeout or unusable provider response, try the general Gemini model once. Set `GEMINI_IMAGE_MODEL` to override the image model. |
-| Audio | Gemini reads the attachment | Show the result of a single call, including uncertainty when Gemini reports it. |
-| Fixed baseline | One Gemini call, plus the same retrieval and attachment input where requested | Record the answer and check document citations. |
+| Request | Execution |
+| --- | --- |
+| Arithmetic expression | The local calculator returns the result with zero model calls. |
+| Ordinary text or media | Use Groq for text and Gemini for attachments. A detailed answer can use a larger output cap. Explicit uncertainty can trigger a targeted review. |
+| Internal facts | Search the existing MiniLM index. Known project ownership and exact failover-time questions have local evidence checks. For other questions a model selects source sentences. A review can repair unsupported selections. The answer quotes the matched passage. |
+| Dependent calculation | Retrieve and bind labelled quantities to source sentences, calculate from those values, then interpret the result. Missing or conflicting inputs stop the calculation and preserve supported facts. |
+| Fixed | Use the original one-call Gemini policy, its original prompt, and retrieval only for the explicit control or original document keywords. |
 
-The initial budgets are zero model attempts for arithmetic, one for audio or the fixed pipeline, and up to two for adaptive text and images. Each request has a 90-second execution deadline. Confidence is a heuristic label. Citation presence and a model verdict can still miss errors. Retrieved paragraphs are visible for inspection. Keyword routing can miss implied difficulty and the calculator recognizes expressions, so enter `12 * 850` for arithmetic word problems.
+The default Adaptive limits are 4 model attempts, 24,000 tokens and 90 seconds. Set `ADAPTIVE_MAX_CALLS`, `ADAPTIVE_MAX_TOKENS` and `ADAPTIVE_MAX_SECONDS` in the Compose environment to change them. The ledger reserves input and capped output before dispatch. It reconciles the reservation against provider-reported usage and retains it for unmetered attempts. Text admission uses UTF-8 bytes plus framing. Media admission estimates input tokens, so provider-reported usage can differ. The UI displays charged budget separately from actual usage. Leave pricing empty for unknown cost, or set the matching provider/model input and output USD per million tokens. Confidence reports what was checked. A direct model answer has no independent source check.
 
 ## Test and evaluate
 
@@ -83,21 +95,14 @@ GitHub Actions runs lint, isolated policy tests, provider-adapter tests, and in-
 
 With the stack running, run the browser checks from `frontend/` with `npm ci`, `npx playwright install chromium` and `npx playwright test`. They cover run selection, desktop pointer and keyboard resizing, mobile metrics, uploads and retries. The live chat test sends a general text request, which can use provider quota if credentials are configured.
 
-With the stack running, use these commands from the project directory:
+Run the authenticated end-to-end smoke test with `python scripts/smoke.py`. The expanded benchmark uses separate development and held-out manifests, both policies, two trials, real provider quota and isolated synthetic fixtures. It requires Docker Compose 2.24.4 or newer for port overrides. The evaluation UI uses port 8501 if explicitly started. Benchmarking alone needs only the two API services.
 
 ```powershell
-python scripts/smoke.py
-.\.venv\Scripts\python scripts/benchmark.py
+docker volume create neuroroute_models
+docker compose -p neuroroute-eval -f compose.yaml -f evaluation/compose.yaml up --build -d --wait api api-missing
+.\.venv\Scripts\python scripts/benchmark.py --output evaluation/results/my-run.json
 ```
 
-The benchmark uses live model quota. It sends six labeled requests through both modes, alternating the order, and saves individual answers, routes, cost and latency to `benchmark-results.json`. Its expected-text score is a smoke metric. Review answers manually for factual accuracy, expand the dataset and repeat runs before reporting an improvement. Run after warming the retrieval index. Empty pricing fields yield unknown model cost. Enter input and output USD per million tokens for your actual models to enable estimates. These estimates exclude compute and storage charges.
+Each run requires a new output path. The regular chat database and knowledge files stay separate from the benchmark fixtures. Results, scoring criteria, limitations and presentation questions are in [the evaluation report](evaluation/report.md).
 
-## Demo sequence
-
-1. Ask “What is 12 * 850?” and inspect the calculator trace.
-2. Ask “What is warm standby?” and inspect the direct Groq route.
-3. Ask “According to the guide, who owns Project Cedar?” and inspect retrieved evidence and the verifier.
-4. Ask “According to the guide, exactly how many milliseconds does failover take?” and inspect the stopping decision.
-5. Repeat a question in fixed mode and compare run metrics.
-
-Use `docker compose logs api tools inference ui` for runtime diagnostics. Run history is addressable at `GET /runs/{id}`. The Compose ports bind to localhost for this single-user demonstration.
+Use `docker compose logs api tools inference ui` for runtime diagnostics. Run history is addressable at `GET /runs/{id}`. The Compose ports bind to localhost for local access.

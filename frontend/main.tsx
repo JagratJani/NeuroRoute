@@ -2,7 +2,18 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
-import { ask, type Run, type Mode } from "./api";
+import { GoogleLinkButton } from "./GoogleButton";
+import { AccountGate } from "./Account";
+import {
+  ask,
+  request,
+  ApiError,
+  type User,
+  type ChatSummary,
+  type Message,
+  type Run,
+  type Mode,
+} from "./api";
 import { Metrics } from "./Metrics";
 import { Icon, Monogram } from "./Icons";
 import "./style.css";
@@ -57,7 +68,85 @@ function Answer({
     </article>
   );
 }
-function App() {
+function Workspace({
+  user,
+  logout,
+  expired,
+}: {
+  user: User;
+  logout: () => Promise<void>;
+  expired: () => void;
+}) {
+  const [chatId, setChatId] = useState<string>();
+  const [summaries, setSummaries] = useState<ChatSummary[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const historySheet = useRef<HTMLDialogElement>(null);
+  const lifetime = useRef(new AbortController());
+  useEffect(() => () => lifetime.current.abort(), []);
+  function report(e: unknown) {
+    if (lifetime.current.signal.aborted) return;
+    if (e instanceof ApiError && e.status === 401) expired();
+    else
+      setError(
+        e instanceof Error ? e.message : "Request failed. Please retry.",
+      );
+  }
+  function resetComposer() {
+    setDraft("");
+    setFile(undefined);
+    setDocs(false);
+    setMode("adaptive");
+    setError("");
+    if (upload.current) upload.current.value = "";
+  }
+  function newChat() {
+    setChatId(undefined);
+    setTurns([]);
+    select(undefined);
+    resetComposer();
+  }
+  async function showHistory() {
+    setLoadingHistory(true);
+    setError("");
+    try {
+      const items = await request<ChatSummary[]>("/conversations", {
+        user,
+        signal: lifetime.current.signal,
+      });
+      if (lifetime.current.signal.aborted) return;
+      setSummaries(items);
+      historySheet.current?.showModal();
+    } catch (e) {
+      report(e);
+    } finally {
+      setLoadingHistory(false);
+    }
+  }
+  async function openChat(id: string) {
+    setLoadingHistory(true);
+    try {
+      const messages = await request<Message[]>("/conversations/" + id, {
+        user,
+        signal: lifetime.current.signal,
+      });
+      if (lifetime.current.signal.aborted) return;
+      const loaded: { question: string; run?: Run }[] = [];
+      for (const message of messages) {
+        if (message.role === "user") loaded.push({ question: message.text });
+        else loaded[loaded.length - 1].run = message.run;
+      }
+      setChatId(id);
+      setTurns(loaded);
+      select(loaded.at(-1)?.run);
+      resetComposer();
+      historySheet.current?.close();
+    } catch (e) {
+      historySheet.current?.close();
+      report(e);
+    } finally {
+      setLoadingHistory(false);
+    }
+  }
   const [turns, setTurns] = useState<{ question: string; run?: Run }[]>([]);
   const [selected, select] = useState<Run>();
   const [draft, setDraft] = useState(""),
@@ -66,13 +155,19 @@ function App() {
   const [file, setFile] = useState<File>(),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
+  const accountMenu=useRef<HTMLDialogElement>(null);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const [linked,setLinked]=useState(false);
+  const questionInput = useRef<HTMLTextAreaElement>(null);
+  const nameParts = user.email.split("@")[0].split(/[._+\-]+/).filter(Boolean);
+  const initials = (nameParts.length > 1 ? nameParts[0][0] + nameParts[nameParts.length - 1][0] : (nameParts[0] || user.email).slice(0,2)).toUpperCase();
   const busy = useRef(false),
     upload = useRef<HTMLInputElement>(null),
     sheet = useRef<HTMLDialogElement>(null),
     history = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(() => {
     const n = Number(localStorage.getItem("chat-split"));
-    return n > 0 && n < 100 ? n : 66;
+    return n > 0 && n < 100 ? n : 73;
   });
   const [width, setWidth] = useState(window.innerWidth);
   useEffect(() => {
@@ -84,7 +179,7 @@ function App() {
     return () => window.removeEventListener("resize", resize);
   }, []);
   const low = (360 / width) * 100,
-    high = ((width - 330) / width) * 100;
+    high = ((width - 294) / width) * 100;
   const clamp = (value: number) => Math.max(low, Math.min(high, value));
   const actual = clamp(split);
   function resize(value: number) {
@@ -97,20 +192,35 @@ function App() {
       history.current.scrollTop = history.current.scrollHeight;
   }, [turns, pending]);
   async function send() {
-    if (busy.current || !draft.trim()) return;
+    if (busy.current || loadingHistory || !draft.trim()) return;
     busy.current = true;
     setPending(true);
     setError("");
     const question = draft.trim();
     setTurns((prev) => [...prev, { question }]);
     try {
-      const run = await ask(question, docs, mode, file);
+      const run = await ask(
+        question,
+        docs,
+        mode,
+        file,
+        chatId,
+        user,
+        lifetime.current.signal,
+      );
+      if (lifetime.current.signal.aborted) return;
+      setChatId(run.conversation_id);
       setTurns((prev) => [...prev.slice(0, -1), { question, run }]);
       select(run);
       setDraft("");
       setFile(undefined);
       if (upload.current) upload.current.value = "";
     } catch (e) {
+      if (lifetime.current.signal.aborted) return;
+      if (e instanceof ApiError && e.status === 401) {
+        expired();
+        return;
+      }
       setTurns((prev) => prev.slice(0, -1));
       setError(
         (e instanceof Error ? e.message : "Request failed") +
@@ -129,41 +239,69 @@ function App() {
         </span>
         <strong>NeuroRoute</strong>
         <span className="workspace">Workspace</span>
-        <svg
-          className="circuit"
-          viewBox="0 0 300 48"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0 31h164q5 0 9-5t9-5h118 M111 15h62q5 0 9-5t9-5h109 M225 32h75"
-            stroke="currentColor"
-          />
-          <g fill="currentColor">
-            <circle cx="111" cy="15" r="2.5" />
-            <circle cx="225" cy="32" r="2.5" />
-          </g>
-        </svg>
+        <div className="account-tools">
+          <b className="initials" aria-hidden="true">{initials}</b>
+          <button className="account-email" aria-haspopup="dialog" title={user.email} onClick={()=>{setMenuOpen(true);accountMenu.current?.showModal()}}>{user.email}</button>
+          <button onClick={() => logout().catch(report)}><Icon name="logout" /> Log out</button>
+        </div>
       </header>
+      <dialog ref={accountMenu} className="history-sheet link-menu" aria-label="Account menu" onClose={()=>setMenuOpen(false)}>
+        <div className="flex items-center justify-between"><h2>Account</h2><button onClick={()=>accountMenu.current?.close()}>Close</button></div>
+        {menuOpen && <p>{user.email}</p>}
+        {linked ? <p role="status">Google is linked to your account.</p> : menuOpen &&
+          <GoogleLinkButton user={user} onSuccess={()=>setLinked(true)} />}
+      </dialog>
       <main
         style={{
           gridTemplateColumns: `minmax(0,calc(${actual}% - 16px)) 32px minmax(0,1fr)`,
         }}
       >
         <section className="chat">
-          <h2>Conversation</h2>
+          <div className="chat-tools">
+            <h2><Icon name="chat" /> Conversation</h2>
+            <button disabled={pending || loadingHistory} onClick={newChat}>
+              <Icon name="plus" /> New chat
+            </button>
+            <button disabled={pending || loadingHistory} onClick={showHistory}>
+              <Icon name="history" /> History
+            </button>
+          </div>
+          <dialog
+            ref={historySheet}
+            className="history-sheet"
+            aria-label="Chat history"
+          >
+            <div className="flex items-center justify-between">
+              <h2>Chat history</h2>
+              <button onClick={() => historySheet.current?.close()}>
+                Close
+              </button>
+            </div>
+            {summaries.length === 0 && <p>No saved conversations yet.</p>}
+            {summaries.map((chat) => (
+              <button
+                className="history-item"
+                key={chat.id}
+                disabled={loadingHistory}
+                onClick={() => openChat(chat.id)}
+              >
+                {chat.title}
+                <small>{new Date(chat.updated).toLocaleString()}</small>
+              </button>
+            ))}
+          </dialog>
           <div className="history" ref={history}>
             {!turns.length && (
-              <div className="intro">
-                <h1>Ask NeuroRoute</h1>
+              <div className="welcome"><img src="/reading-robot.png" alt="A friendly robot reading a teal book" /><div className="welcome-copy">
+                <h1>Ask <span>NeuroRoute</span></h1>
                 <p>
                   Ask a question, search your knowledge files, or attach an
                   image or audio clip.
                 </p>
-                <button onClick={() => setDraft("What is 12 * 850?")}>
-                  What is 12 * 850?
+                <button onClick={() => {setDraft("What is 12 * 850?");questionInput.current?.focus()}}>
+                  <Icon name="spark" /> What is 12 * 850? <span aria-hidden="true">&rsaquo;</span>
                 </button>
-              </div>
+              </div></div>
             )}
             {turns.map((t, i) => (
               <div key={i}>
@@ -189,8 +327,8 @@ function App() {
               void send();
             }}
           >
-            <fieldset disabled={pending}>
-              <textarea
+            <fieldset disabled={pending || loadingHistory}>
+              <textarea ref={questionInput}
                 aria-label="Question"
                 placeholder="Ask a question…"
                 maxLength={6000}
@@ -271,13 +409,13 @@ function App() {
           <span>⋮</span>
         </div>
         <aside>
-          <h2>Response metrics</h2>
+          <h2><Icon name="metrics" /> Response metrics</h2>
           <Metrics run={selected} />
         </aside>
       </main>
       <dialog ref={sheet} aria-label="Response metrics">
         <div className="flex items-center justify-between">
-          <h2>Response metrics</h2>
+          <h2><Icon name="metrics" /> Response metrics</h2>
           <button onClick={() => sheet.current?.close()}>Close</button>
         </div>
         <Metrics run={selected} />
@@ -285,4 +423,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <AccountGate workspace={Workspace} />,
+);

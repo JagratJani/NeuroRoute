@@ -551,3 +551,156 @@ dialog {
     grid-area: 2/2;
   }
 }
+.auth-page {
+  min-height: 100dvh;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: linear-gradient(135deg, #ecfaf5, #d0eae3);
+}
+form.auth-card {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: clamp(22px, 5vw, 40px);
+  width: min(100%, 390px);
+  max-height: none;
+}
+.auth-brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #075f57;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.auth-brand svg {
+  width: 29px;
+}
+.auth-card h1 {
+  font-size: 1.8rem;
+  font-weight: 650;
+}
+.auth-card label {
+  display: grid;
+  gap: 4px;
+}
+.auth-card input {
+  width: 100%;
+  border: 1px solid #aacdc1;
+  border-radius: 8px;
+  padding: 8px;
+}
+.auth-primary,
+.auth-primary:hover {
+  background: #086458;
+  color: white;
+  padding: 9px;
+}
+.account-tools,
+.chat-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.account-tools {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+.account-tools span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-tools button {
+  background: #084f4b;
+  color: white;
+  border-color: #65a59a;
+  white-space: nowrap;
+}
+.chat-tools {
+  padding: 12px clamp(12px, 2.7vw, 40px);
+}
+.chat-tools h2 {
+  margin-right: auto;
+}
+.chat-tools button {
+  font-size: 0.85rem;
+}
+.history-sheet {
+  margin: auto;
+  width: min(92vw, 460px);
+  border: 1px solid #a3cabc;
+  border-radius: 14px;
+}
+.history-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.history-item small {
+  display: block;
+}
+@media (max-width: 600px) {
+  header .workspace {
+    display: none;
+  }
+  .account-tools {
+    max-width: 58%;
+  }
+  header {
+    gap: 6px;
+  }
+}
+header {height:48px;background:linear-gradient(100deg,#032d34,#045852 65%,#023639)}
+header::before {content:"";position:absolute;inset:0 12% 0 20%;z-index:-1;background:url("/waves.svg") center/100% 145% no-repeat;opacity:.08;transform:rotate(180deg)}
+.initials {display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,#13bdad,#087b74);font-size:.8rem}
+main {background:#edf9f8}
+.chat {container-type:inline-size;background: url("/waves.svg") center bottom/100% clamp(190px,56vh,360px) no-repeat,linear-gradient(115deg,#fbfcff,#fff 66%,#f5f9ff)}
+.chat-tools {padding:16px 0 13px clamp(14px,2.6vw,40px)}
+.chat-tools h2 {position:relative;font-size:1.22rem}
+.chat-tools h2::after {content:"";position:absolute;bottom:-10px;left:0;background:#0d998e;width:70%;height:2px}
+.chat-tools h2 .icon,aside h2 .icon {color:#096a72;margin-right:6px}
+.chat-tools button,.welcome button {border:1px solid #a9dedb;border-radius:999px;background:linear-gradient(155deg,white,#eff9f9);box-shadow:0 3px 8px #16787918;padding:6px 13px;font-weight:600}
+.chat-tools button .icon,.welcome button .icon {color:#078f87;margin-right:3px}
+.history:has(.welcome) {display:flex}
+.welcome {width:100%;margin:auto;display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:3%;padding:12px 1% 12px 0}
+.welcome img {width:100%;max-height: min(40vh,340px);object-fit:contain}
+.welcome-copy {padding-left:5%;border-left:1px solid #dce7ec}
+.welcome h1 {font-size:clamp(2rem,3.3vw,3.4rem);line-height:1.13;font-weight:800;letter-spacing:-.055em;color:#172439}
+.welcome h1 span {color:#009a8c}
+.welcome p {margin:12px 0 18px;max-width:47ch;color:#49586a}
+.welcome button {font-size:.93rem;padding:9px 15px}
+.welcome button span {margin-left:6px;color:#078a84}
+.chat form {margin:5px 0 20px clamp(12px,2vw,32px);padding:14px;border:1px solid #bce5e3;background:linear-gradient(135deg,#fff,#f7fbff);box-shadow:0 6px 16px #187f8224}
+.chat fieldset {gap:8px 10px}
+.options label {display:inline-flex;align-items:center;gap:6px}
+.options select {border-radius:20px;background:#f3f6fa}
+.options input[type=checkbox] {appearance:none;order:1;cursor:pointer;width:31px;height:18px;border-radius:12px;background:#778e94;position:relative}
+.options input[type=checkbox]::after {content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;background:white;border-radius:50%}
+.options input[type=checkbox]:checked {background:#009d92}
+.options input[type=checkbox]:checked::after {left:15px}
+aside {margin:10px 3px 18px -14px;padding:16px 18px;border:1px solid #c3e3e2;border-radius:18px;background:linear-gradient(145deg,#eaf7f4,#f5fbfd);box-shadow:0 3px 10px #0c67731a}
+aside h2 {font-size:1.16rem}
+.empty img {width:min(100%,285px);margin:clamp(18px,6vh,65px) auto 0}
+.divider {background:linear-gradient(90deg,transparent 47%,#bfdfdd 48% 52%,transparent 53%)}
+.divider span {background:#d4f1ed;color:#438981}
+@container (max-width:570px) {
+ .welcome {grid-template-columns: minmax(0,1fr);text-align:center;gap:8px}
+ .welcome img {max-height:min(21vh,150px)}
+ .welcome-copy {padding:0;border:0}
+ .welcome p {margin:6px auto 10px}
+ .chat-tools {padding-inline:10px;gap:4px}
+ .chat-tools button {padding:5px 7px}
+}
+@media(max-width:799px){.chat form {margin:4px 8px 8px;padding:10px}.chat-tools {padding-right:12px}}
+.google-button:empty { display: none; }
+
+.account-tools .account-email {overflow:hidden;text-overflow:ellipsis;min-width:0}
+.link-menu p {margin-block:10px}
+.link-menu label,.link-menu input {display:block;width:100%;margin-bottom:8px}
+.link-menu input {border:1px solid #9dbfb7;border-radius:6px;padding:8px}

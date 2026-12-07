@@ -1,0 +1,31 @@
+﻿# Run with -p neuroroute-eval -f compose.yaml -f evaluation/compose.yaml
+services:
+  tools:
+    volumes:
+      - ./evaluation/fixtures/complete/capacity-test.txt:/app/knowledge/capacity-test.txt:ro
+  api:
+    ports: !override ["127.0.0.1:18000:8000"]
+    volumes:
+      - ./evaluation/fixtures/complete/capacity-test.txt:/app/knowledge/capacity-test.txt:ro
+  tools-missing:
+    extends:
+      file: compose.yaml
+      service: tools
+    volumes:
+      - ./evaluation/fixtures/missing/capacity-test.txt:/app/knowledge/capacity-test.txt:ro
+  api-missing:
+    extends:
+      file: compose.yaml
+      service: api
+    environment:
+      TOOLS_URL: http://tools-missing:8000
+    volumes:
+      - ./evaluation/fixtures/missing/capacity-test.txt:/app/knowledge/capacity-test.txt:ro
+    ports: !override ["127.0.0.1:18001:8000"]
+    depends_on:
+      tools-missing: {condition: service_healthy}
+volumes:
+  models:
+    name: neuroroute_models
+    external: true
+

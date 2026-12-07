@@ -1,0 +1,150 @@
+﻿{
+  "threshold": 0.34,
+  "development_f2": 0.9259259259259259,
+  "samples": [
+    {
+      "question": "Who owns Project Cedar?",
+      "source": "recovery-guide",
+      "score": 0.6391627192497253,
+      "relevant": true
+    },
+    {
+      "question": "Who owns Project Cedar?",
+      "source": "demo",
+      "score": 0.17203094065189362,
+      "relevant": false
+    },
+    {
+      "question": "Who owns Project Cedar?",
+      "source": "demo",
+      "score": 0.14012649655342102,
+      "relevant": false
+    },
+    {
+      "question": "Describe the warm standby setup.",
+      "source": "recovery-guide",
+      "score": 0.6482445001602173,
+      "relevant": true
+    },
+    {
+      "question": "Describe the warm standby setup.",
+      "source": "capacity-test",
+      "score": 0.3721902668476105,
+      "relevant": false
+    },
+    {
+      "question": "Describe the warm standby setup.",
+      "source": "recovery-guide",
+      "score": 0.2113477885723114,
+      "relevant": false
+    },
+    {
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "source": "recovery-guide",
+      "score": 0.3460695445537567,
+      "relevant": true
+    },
+    {
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "source": "recovery-guide",
+      "score": 0.19448569416999817,
+      "relevant": false
+    },
+    {
+      "question": "According to the guide, what is the exact failover time in milliseconds?",
+      "source": "capacity-test",
+      "score": 0.1390199363231659,
+      "relevant": false
+    },
+    {
+      "question": "What percentage of primary capacity is available in standby?",
+      "source": "capacity-test",
+      "score": 0.622384786605835,
+      "relevant": true
+    },
+    {
+      "question": "What percentage of primary capacity is available in standby?",
+      "source": "recovery-guide",
+      "score": 0.4729377031326294,
+      "relevant": false
+    },
+    {
+      "question": "What percentage of primary capacity is available in standby?",
+      "source": "recovery-guide",
+      "score": 0.30598706007003784,
+      "relevant": false
+    },
+    {
+      "question": "How much capacity is on the primary?",
+      "source": "capacity-test",
+      "score": 0.603318452835083,
+      "relevant": true
+    },
+    {
+      "question": "How much capacity is on the primary?",
+      "source": "recovery-guide",
+      "score": 0.24359554052352905,
+      "relevant": false
+    },
+    {
+      "question": "How much capacity is on the primary?",
+      "source": "recovery-guide",
+      "score": 0.21478068828582764,
+      "relevant": false
+    },
+    {
+      "question": "Name the capital of France.",
+      "source": "demo",
+      "score": 0.03792325034737587,
+      "relevant": false
+    },
+    {
+      "question": "Name the capital of France.",
+      "source": "demo",
+      "score": 0.03027048148214817,
+      "relevant": false
+    },
+    {
+      "question": "Name the capital of France.",
+      "source": "demo",
+      "score": 0.02374877780675888,
+      "relevant": false
+    },
+    {
+      "question": "What causes a solar eclipse?",
+      "source": "demo",
+      "score": 0.0881199762225151,
+      "relevant": false
+    },
+    {
+      "question": "What causes a solar eclipse?",
+      "source": "demo",
+      "score": 0.0802542194724083,
+      "relevant": false
+    },
+    {
+      "question": "What causes a solar eclipse?",
+      "source": "recovery-guide",
+      "score": 0.065161794424057,
+      "relevant": false
+    },
+    {
+      "question": "How do I bake rye bread?",
+      "source": "demo",
+      "score": 0.04862647503614426,
+      "relevant": false
+    },
+    {
+      "question": "How do I bake rye bread?",
+      "source": "recovery-guide",
+      "score": 0.003993388265371323,
+      "relevant": false
+    },
+    {
+      "question": "How do I bake rye bread?",
+      "source": "demo",
+      "score": -0.013947086408734322,
+      "relevant": false
+    }
+  ]
+}

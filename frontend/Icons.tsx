@@ -1,6 +1,11 @@
 ﻿import React from "react";
 
 const paths = {
+  chat: "M6 3h12a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-3v4l-5-4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z M7 10h.5m4 0h.5m4 0h.5",
+  plus: "M12 2a10 10 0 1 0 .01 0 M7 12h10m-5-5v10",
+  history: "M3 10a9 9 0 1 1 1 8 M2 5v6h6 M12 7v5l3 2",
+  logout: "M10 3H4v18h6 M9 12h13m-5-5 5 5-5 5",
+  spark: "m11 3 2.5 6.5L20 12l-6.5 2.5L11 21l-2.5-6.5L2 12l6.5-2.5z",
   latency: "m13 2-9 12h7l-1 8 10-13h-8z",
   calls: "m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",
   cost: "M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0 M3 6v12c0 5 18 5 18 0V6 M3 12c0 5 18 5 18 0",

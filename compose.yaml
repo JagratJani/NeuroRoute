@@ -12,6 +12,8 @@ services:
   inference:
     <<: *api
     command: uvicorn nr.inference:app --host 0.0.0.0 --port 8000
+    environment:
+      GOOGLE_CLIENT_SECRET: ""
     env_file:
       - path: .env
         required: false
@@ -28,7 +30,15 @@ services:
     environment:
       INFERENCE_URL: http://inference:8000
       TOOLS_URL: http://tools:8000
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-604800}
+      GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8501/auth/google/callback}
       TRACE_DB: /data/runs.sqlite3
+      ADAPTIVE_MAX_CALLS: ${ADAPTIVE_MAX_CALLS:-4}
+      ADAPTIVE_MAX_TOKENS: ${ADAPTIVE_MAX_TOKENS:-24000}
+      ADAPTIVE_MAX_SECONDS: ${ADAPTIVE_MAX_SECONDS:-90}
     volumes: ["runs:/data"]
     ports: ["127.0.0.1:8000:8000"]
     depends_on:

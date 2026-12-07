@@ -11,6 +11,7 @@ type Attachment = {
   data: string;
 };
 type Question = {
+  conversation_id?: string;
   text: string;
   documents: boolean;
   mode: Mode;
@@ -18,6 +19,9 @@ type Question = {
 };
 export interface Step {
   step: string;
+  plan_status?: "accepted" | "rejected";
+  provider_status?: "completed";
+  reason?: string;
   ok: boolean;
   ms?: number | null;
   model?: string;
@@ -28,6 +32,7 @@ export interface Step {
   http_status?: number;
 }
 export interface Run {
+  conversation_id: string;
   id: string;
   answer: string;
   reason: string;
@@ -40,6 +45,12 @@ export interface Run {
   call_budget: number;
   cost_usd: number | null;
   trace: Step[];
+  planned_steps?: { id: string; op: string; input: string; depends_on: string[] }[];
+  executed_steps?: { id: string; op: string; outcome: string; ms: number; reason?: string }[];
+  decisions?: string[];
+  stop_reason?: string;
+  tool_calls?: number;
+  budget?: { charged_tokens: number; token_limit: number; elapsed_ms: number; time_limit_ms: number };
   sources: { source: string; text: string; score: number }[];
 }
 async function attachment(file: File): Promise<Attachment> {
@@ -57,23 +68,75 @@ async function attachment(file: File): Promise<Attachment> {
   });
   return { mime: mimeTypes[suffix as keyof typeof mimeTypes], data };
 }
+export interface User {
+  id: string;
+  email: string;
+}
+export interface ChatSummary {
+  id: string;
+  title: string;
+  updated: string;
+}
+export type Message =
+  { role: "user"; text: string } | { role: "assistant"; run: Run };
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export async function request<T>(
+  path: string,
+  options: {
+    body?: unknown;
+    user?: User;
+    signal?: AbortSignal;
+  } = {},
+): Promise<T> {
+  const response = await fetch("/api" + path, {
+    method: options.body === undefined ? "GET" : "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: {
+      ...(options.body === undefined
+        ? {}
+        : { "Content-Type": "application/json", "X-NeuroRoute-CSRF": "1" }),
+      ...(options.user ? { "X-NeuroRoute-User": options.user.id } : {}),
+    },
+    body: JSON.stringify(options.body),
+    signal: options.signal,
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new ApiError(
+      response.status,
+      typeof error.detail === "string"
+        ? error.detail
+        : response.status === 422
+          ? "Check the submitted fields and try again."
+          : `Request failed (HTTP ${response.status}). Check the API connection and retry.`,
+    );
+  }
+  return response.status === 204 ? (undefined as T) : response.json();
+}
+
 export async function ask(
   text: string,
   documents: boolean,
   mode: Mode,
-  file?: File,
+  file: File | undefined,
+  conversation_id: string | undefined,
+  user: User,
+  signal: AbortSignal,
 ): Promise<Run> {
-  const payload: Question = { text, documents, mode };
+  const payload: Question = { text, documents, mode, conversation_id };
   if (file) payload.attachment = await attachment(file);
-  const response = await fetch("/api/ask", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(105000),
+  return request<Run>("/ask", {
+    body: payload,
+    user,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(105000)]),
   });
-  if (!response.ok)
-    throw new Error(
-      `Request failed (HTTP ${response.status}). Check the API connection and retry.`,
-    );
-  return response.json();
 }

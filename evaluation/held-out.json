@@ -1,0 +1,53 @@
+﻿[
+  [
+    "expression2",
+    "arithmetic",
+    "Compute (120 - 20) / 4",
+    "25"
+  ],
+  [
+    "capital2",
+    "simple_text",
+    "In one word, which city is France's capital?",
+    "Paris"
+  ],
+  [
+    "owner2",
+    "private_knowledge",
+    "Which team is responsible for Cedar?",
+    "owner"
+  ],
+  [
+    "time2",
+    "missing_evidence",
+    "Does our recovery exercise specify precisely how many milliseconds failover takes?",
+    "time"
+  ],
+  [
+    "ratio2",
+    "multi_step",
+    "Express the standby capacity as a percent of the primary capacity and interpret the result.",
+    "ratio"
+  ],
+  [
+    "incomplete2",
+    "missing_evidence",
+    "How much of the primary capacity can standby cover, in percent?",
+    "missing_capacity",
+    "missing"
+  ],
+  [
+    "color2",
+    "image",
+    "Which color fills the square? Reply with just the color name.",
+    "red",
+    "image"
+  ],
+  [
+    "silence2",
+    "audio",
+    "Does the recording contain spoken words? Respond yes or no.",
+    "no",
+    "audio"
+  ]
+]

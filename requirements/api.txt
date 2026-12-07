@@ -3,3 +3,6 @@ pydantic==2.11.7
 httpx==0.28.1
 uvicorn==0.34.3
 langgraph==0.6.11
+argon2-cffi==25.1.0
+email-validator==2.2.0
+google-auth[requests]>=2.40,<3

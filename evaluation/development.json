@@ -1,0 +1,53 @@
+﻿[
+  [
+    "expression",
+    "arithmetic",
+    "What is 12 * 850?",
+    "10200"
+  ],
+  [
+    "capital",
+    "simple_text",
+    "Name the capital of France in one word.",
+    "Paris"
+  ],
+  [
+    "owner",
+    "private_knowledge",
+    "Who owns Project Cedar?",
+    "owner"
+  ],
+  [
+    "time",
+    "missing_evidence",
+    "According to the guide, what is the exact failover time in milliseconds?",
+    "time"
+  ],
+  [
+    "ratio",
+    "multi_step",
+    "What percentage of primary capacity is available in standby, and what does that mean?",
+    "ratio"
+  ],
+  [
+    "incomplete",
+    "missing_evidence",
+    "What percentage of primary capacity is available in standby, and what does that mean?",
+    "missing_capacity",
+    "missing"
+  ],
+  [
+    "color",
+    "image",
+    "Name the single solid color in this image in one word.",
+    "red",
+    "image"
+  ],
+  [
+    "silence",
+    "audio",
+    "Is there audible speech in this clip? Answer yes or no.",
+    "no",
+    "audio"
+  ]
+]

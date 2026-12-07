@@ -95,8 +95,9 @@ def test_dependent_follow_up_keeps_context_after_gemini_timeout():
 
 
 def test_escalation():
-    r = simulate("Who owns the guide?", ["Uncertain", json.dumps({"supported": True, "answer": "platform [guide]"})])
-    assert r["model_calls"] == 2 and r["answer"] == "platform [guide]"
+    verdict = {"supported": True, "claims": [{"source": "guide", "quote": "Owner: platform"}]}
+    r = simulate("Who owns the guide?", ["Security owns it [guide].", json.dumps(verdict)])
+    assert r["model_calls"] == 2 and r["answer"] == "Owner: platform [guide]"
     assert r["trace"][-1]["model"] == "gemini"
 
 
@@ -113,7 +114,8 @@ def test_fixed_and_media():
 
 
 def test_cited_guide_answer_skips_verification():
-    r = simulate("Who owns the guide?", ["The platform team [guide]."])
+    draft = {"supported": True, "claims": [{"source": "guide", "quote": "Owner: platform"}]}
+    r = simulate("Who owns the guide?", [json.dumps(draft)])
     assert r["status"] == "answered"
     assert [s["step"] for s in r["trace"]] == ["retrieve", "groq answer"]
 
@@ -137,7 +139,7 @@ def test_image_timeout_retries_with_original_attachment():
 
 def test_guide_verifier_timeout_has_clear_outcome():
     r = simulate("Who owns the guide?", ["Draft without citations", TimeoutError()])
-    assert r["status"] == "unresolved" and r["trace"][-1]["error"] == "TimeoutError"
+    assert r["stop_reason"] == "provider_failure" and r["trace"][-1]["error"] == "TimeoutError"
 
 
 def test_fallback():
@@ -160,6 +162,9 @@ def test_http_contract_and_storage(tmp_path, monkeypatch):
                     return resp.json()
             monkeypatch.setattr(api, "invoke", dispatch)
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api.app), base_url="http://local") as c:
+                c.headers["X-NeuroRoute-CSRF"] = "1"
+                assert (await c.post("/auth/register", json={"email":"service@example.com",
+                                                             "password":"testing-password"})).status_code == 201
                 r = (await c.post("/ask", json={"text": "What is 12 * 850?"})).json()
                 assert (r["answer"], r["cost_usd"], r["model_calls"]) == ("10200", 0, 0)
                 stored = (await c.get("/runs/" + r["id"])).json()

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 222" fill="none">
+<defs><linearGradient id="mint" x2=".9" y2="1"><stop stop-color="#d2faf4"/><stop offset="1" stop-color="#a4e8df"/></linearGradient><filter id="shadow" x="-.2" y="-.2" width="1.5" height="1.6"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#53bfb4" flood-opacity=".36"/></filter></defs>
+<path fill="url(#mint)" opacity=".48" d="M15 108c3-34 30-56 61-54 33 3 20-38 58-40 27-2 39 22 61 19 40-7 65 24 55 57-10 39-33 32-42 68-11 44-57 55-88 32-22-17-49 6-69-13-19-17-40-32-36-69Z"/>
+<g filter="url(#shadow)"><rect x="51" y="68" width="142" height="96" rx="14" fill="#fafffe"/>
+<path d="M67 82h76M67 97h57M67 112h46M67 127h27" stroke="#bceee9" stroke-width="5" stroke-linecap="round"/>
+<path d="M128 147v-10m14 10v-20m14 20v-30m14 30v-40" stroke="#36c9bd" stroke-width="8" stroke-linecap="round"/></g>
+<g stroke="#487f91" stroke-linecap="round"><circle cx="194" cy="150" r="19" fill="#dcfaf7" fill-opacity=".75" stroke-width="6"/><path d="m208 165 14 15" stroke-width="8"/></g>
+<path d="m214 54 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm-123 128 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#68dacf"/></svg>

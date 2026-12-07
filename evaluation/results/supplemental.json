@@ -1,0 +1,939 @@
+{
+  "before_planner_examples": [
+    {
+      "question": "Using the guide, sum primary capacity and standby capacity. Show the two inputs.",
+      "route": "guided",
+      "routing_reason": "The request needs facts from the knowledge index.",
+      "needs": {
+        "retrieval": true,
+        "arithmetic": true,
+        "media": "",
+        "depth": "short",
+        "verification": true,
+        "dependent": true
+      },
+      "planned_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "input": "Using the guide, sum primary capacity and standby capacity. Show the two inputs.",
+          "depends_on": []
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "input": "Using the guide, sum primary capacity and standby capacity. Show the two inputs.",
+          "depends_on": [
+            "passages"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "outcome": "completed",
+          "ms": 32.0
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "outcome": "stopped",
+          "ms": 1135.1,
+          "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact."
+        }
+      ],
+      "decisions": [
+        "Planning fallback (ValidationError). Value error, Use arithmetic with one placeholder vN per numeric dependency Using the bounded local plan.",
+        "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact."
+      ],
+      "evidence": [],
+      "stop_reason": "missing_evidence",
+      "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "confidence": "low",
+      "status": "unresolved",
+      "answer": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "sources": [
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.6072577834129333
+        }
+      ],
+      "trace": [
+        {
+          "id": "planning",
+          "step": "plan workflow",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 900,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 428,
+          "output_tokens": 265,
+          "cost_usd": null,
+          "ms": 768.2
+        },
+        {
+          "id": "passages",
+          "step": "retrieve",
+          "reason": null,
+          "ok": true,
+          "ms": 31.9
+        },
+        {
+          "id": "support",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 195,
+          "output_tokens": 76,
+          "cost_usd": null,
+          "ms": 588.4
+        },
+        {
+          "id": "support",
+          "step": "gemini verification",
+          "reason": "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact.",
+          "ok": true,
+          "provider": "gemini",
+          "max_output_tokens": 700,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 210,
+          "output_tokens": 10,
+          "cost_usd": null,
+          "ms": 546.3
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 3,
+      "tool_calls": 1,
+      "input_tokens": 833,
+      "output_tokens": 351,
+      "cost_usd": null,
+      "latency_ms": 1942.5,
+      "budget": {
+        "charged_tokens": 1184,
+        "token_limit": 24000,
+        "elapsed_ms": 1942.5,
+        "time_limit_ms": 90000.0
+      },
+      "id": "1356a7c85be04e3ebb3b27d6d1cf6a64",
+      "conversation_id": "4b04373178954e078c74c472935341fb"
+    },
+    {
+      "question": "According to the guide, how does the team bring a warm standby up to capacity during failover?",
+      "route": "guided",
+      "routing_reason": "The request needs facts from the knowledge index.",
+      "needs": {
+        "retrieval": true,
+        "arithmetic": false,
+        "media": "",
+        "depth": "short",
+        "verification": true,
+        "dependent": false
+      },
+      "planned_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "input": "According to the guide, how does the team bring a warm standby up to capacity during failover?",
+          "depends_on": []
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "input": "According to the guide, how does the team bring a warm standby up to capacity during failover?",
+          "depends_on": [
+            "passages"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "outcome": "completed",
+          "ms": 46.2
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "outcome": "completed",
+          "ms": 1322.2
+        }
+      ],
+      "decisions": [
+        "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact."
+      ],
+      "evidence": [
+        {
+          "source": "recovery-guide",
+          "quote": "During failover the team scales that copy up."
+        }
+      ],
+      "stop_reason": "accepted",
+      "reason": "The answer quotes the supporting passages.",
+      "confidence": "high",
+      "status": "answered",
+      "answer": "During failover the team scales that copy up. [recovery-guide]",
+      "sources": [
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.7702639698982239
+        },
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.38100534677505493
+        }
+      ],
+      "trace": [
+        {
+          "id": "passages",
+          "step": "retrieve",
+          "reason": null,
+          "ok": true,
+          "ms": 46.1
+        },
+        {
+          "id": "support",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 250,
+          "output_tokens": 62,
+          "cost_usd": null,
+          "ms": 560.5
+        },
+        {
+          "id": "support",
+          "step": "gemini verification",
+          "reason": "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact.",
+          "ok": true,
+          "provider": "gemini",
+          "max_output_tokens": 700,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 259,
+          "output_tokens": 31,
+          "cost_usd": null,
+          "ms": 761.4
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "input_tokens": 509,
+      "output_tokens": 93,
+      "cost_usd": null,
+      "latency_ms": 1371.2,
+      "budget": {
+        "charged_tokens": 602,
+        "token_limit": 24000,
+        "elapsed_ms": 1371.2,
+        "time_limit_ms": 90000.0
+      },
+      "id": "0cd475c1513d47169909b78e01016442",
+      "conversation_id": "10555fe825464ffe892df9a373567142"
+    },
+    {
+      "question": "Name the author of Pride and Prejudice, then identify the century in which she was born.",
+      "route": "direct",
+      "routing_reason": "Answer directly at the requested depth.",
+      "needs": {
+        "retrieval": false,
+        "arithmetic": false,
+        "media": "",
+        "depth": "short",
+        "verification": false,
+        "dependent": true
+      },
+      "planned_steps": [
+        {
+          "id": "response",
+          "op": "answer",
+          "input": "Name the author of Pride and Prejudice, then identify the century in which she was born.",
+          "depends_on": []
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "response",
+          "op": "answer",
+          "outcome": "completed",
+          "ms": 549.8
+        }
+      ],
+      "decisions": [
+        "Planning fallback (ValidationError). Value error, Search requires a question Using the bounded local plan."
+      ],
+      "evidence": [],
+      "stop_reason": "accepted",
+      "reason": "The requested steps completed without an independent source check.",
+      "confidence": "medium",
+      "status": "answered",
+      "answer": "The novel **\"Pride and Prejudice\"** was written by **Jane Austen**. She was born in **the 18th century** (specifically, 1775).",
+      "sources": [],
+      "trace": [
+        {
+          "id": "planning",
+          "step": "plan workflow",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 900,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 431,
+          "output_tokens": 319,
+          "cost_usd": null,
+          "ms": 1016.5
+        },
+        {
+          "id": "response",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 90,
+          "output_tokens": 62,
+          "cost_usd": null,
+          "ms": 549.6
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 2,
+      "tool_calls": 0,
+      "input_tokens": 521,
+      "output_tokens": 381,
+      "cost_usd": null,
+      "latency_ms": 1573.1,
+      "budget": {
+        "charged_tokens": 902,
+        "token_limit": 24000,
+        "elapsed_ms": 1573.1,
+        "time_limit_ms": 90000.0
+      },
+      "id": "ce1bf420967041139a56305fef036213",
+      "conversation_id": "a889615ad086433aadc1ade14d7cad30"
+    },
+    {
+      "question": "From our notes, what is the combined total of primary capacity and standby capacity?",
+      "route": "guided",
+      "routing_reason": "The request needs facts from the knowledge index.",
+      "needs": {
+        "retrieval": true,
+        "arithmetic": true,
+        "media": "",
+        "depth": "short",
+        "verification": true,
+        "dependent": true
+      },
+      "planned_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "input": "From our notes, what is the combined total of primary capacity and standby capacity?",
+          "depends_on": []
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "input": "From our notes, what is the combined total of primary capacity and standby capacity?",
+          "depends_on": [
+            "passages"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "outcome": "completed",
+          "ms": 77.1
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "outcome": "stopped",
+          "ms": 1082.1,
+          "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact."
+        }
+      ],
+      "decisions": [
+        "Planning fallback (ValidationError). Value error, Search requires a question Using the bounded local plan.",
+        "Candidate lacks a verifiable answer span for the requested fact."
+      ],
+      "evidence": [],
+      "stop_reason": "missing_evidence",
+      "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "confidence": "low",
+      "status": "unresolved",
+      "answer": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "sources": [
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.6424365043640137
+        },
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.4095745086669922
+        }
+      ],
+      "trace": [
+        {
+          "id": "planning",
+          "step": "plan workflow",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 900,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 428,
+          "output_tokens": 319,
+          "cost_usd": null,
+          "ms": 584.9
+        },
+        {
+          "id": "passages",
+          "step": "retrieve",
+          "reason": null,
+          "ok": true,
+          "ms": 76.5
+        },
+        {
+          "id": "support",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 246,
+          "output_tokens": 56,
+          "cost_usd": null,
+          "ms": 560.7
+        },
+        {
+          "id": "support",
+          "step": "gemini verification",
+          "reason": "Candidate lacks a verifiable answer span for the requested fact.",
+          "ok": true,
+          "provider": "gemini",
+          "max_output_tokens": 700,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 249,
+          "output_tokens": 13,
+          "cost_usd": null,
+          "ms": 521.1
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 3,
+      "tool_calls": 1,
+      "input_tokens": 923,
+      "output_tokens": 388,
+      "cost_usd": null,
+      "latency_ms": 1758.3,
+      "budget": {
+        "charged_tokens": 1311,
+        "token_limit": 24000,
+        "elapsed_ms": 1758.3,
+        "time_limit_ms": 90000.0
+      },
+      "id": "ccaaa2338bb9449a980bd05e2ae2de7a",
+      "conversation_id": "3ce2bfc0481c48e89841f56a4e3573de"
+    }
+  ],
+  "final": [
+    {
+      "question": "Using the guide, sum primary capacity and standby capacity. Show the two inputs.",
+      "route": "guided",
+      "routing_reason": "The request needs facts from the knowledge index.",
+      "needs": {
+        "retrieval": true,
+        "arithmetic": true,
+        "media": "",
+        "depth": "short",
+        "verification": true,
+        "dependent": true
+      },
+      "planned_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "input": "Using the guide, sum primary capacity and standby capacity. Show the two inputs.",
+          "depends_on": []
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "input": "Using the guide, sum primary capacity and standby capacity. Show the two inputs.",
+          "depends_on": [
+            "passages"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "outcome": "completed",
+          "ms": 110.4
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "outcome": "stopped",
+          "ms": 1414.2,
+          "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact."
+        }
+      ],
+      "decisions": [
+        "Planning fallback (ValidationError). Value error, Use arithmetic with one placeholder vN per numeric dependency Using the bounded local plan.",
+        "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact."
+      ],
+      "evidence": [],
+      "stop_reason": "missing_evidence",
+      "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "confidence": "low",
+      "status": "unresolved",
+      "answer": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "sources": [
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.6072577834129333
+        }
+      ],
+      "trace": [
+        {
+          "id": "planning",
+          "step": "plan workflow",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 900,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 597,
+          "output_tokens": 232,
+          "cost_usd": null,
+          "ms": 727.4
+        },
+        {
+          "id": "passages",
+          "step": "retrieve",
+          "reason": null,
+          "ok": true,
+          "ms": 110.3
+        },
+        {
+          "id": "support",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 195,
+          "output_tokens": 66,
+          "cost_usd": null,
+          "ms": 342.2
+        },
+        {
+          "id": "support",
+          "step": "gemini verification",
+          "reason": "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact.",
+          "ok": true,
+          "provider": "gemini",
+          "max_output_tokens": 700,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 210,
+          "output_tokens": 13,
+          "cost_usd": null,
+          "ms": 1071.7
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 3,
+      "tool_calls": 1,
+      "input_tokens": 1002,
+      "output_tokens": 311,
+      "cost_usd": null,
+      "latency_ms": 2258.5,
+      "budget": {
+        "charged_tokens": 1313,
+        "token_limit": 24000,
+        "elapsed_ms": 2258.5,
+        "time_limit_ms": 90000.0
+      },
+      "id": "a35583df2b8e458799441ba64f27d66c",
+      "conversation_id": "587d3371c9aa47b683c3bfd423e3a87f"
+    },
+    {
+      "question": "According to the guide, how does the team bring a warm standby up to capacity during failover?",
+      "route": "guided",
+      "routing_reason": "The request needs facts from the knowledge index.",
+      "needs": {
+        "retrieval": true,
+        "arithmetic": false,
+        "media": "",
+        "depth": "short",
+        "verification": true,
+        "dependent": false
+      },
+      "planned_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "input": "According to the guide, how does the team bring a warm standby up to capacity during failover?",
+          "depends_on": []
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "input": "According to the guide, how does the team bring a warm standby up to capacity during failover?",
+          "depends_on": [
+            "passages"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "outcome": "completed",
+          "ms": 87.9
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "outcome": "completed",
+          "ms": 2048.9
+        }
+      ],
+      "decisions": [
+        "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact."
+      ],
+      "evidence": [
+        {
+          "source": "recovery-guide",
+          "quote": "During failover the team scales that copy up."
+        }
+      ],
+      "stop_reason": "accepted",
+      "reason": "The answer quotes the supporting passages.",
+      "confidence": "high",
+      "status": "answered",
+      "answer": "During failover the team scales that copy up. [recovery-guide]",
+      "sources": [
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.7702639698982239
+        },
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.38100534677505493
+        }
+      ],
+      "trace": [
+        {
+          "id": "passages",
+          "step": "retrieve",
+          "reason": null,
+          "ok": true,
+          "ms": 87.8
+        },
+        {
+          "id": "support",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 250,
+          "output_tokens": 57,
+          "cost_usd": null,
+          "ms": 257.6
+        },
+        {
+          "id": "support",
+          "step": "gemini verification",
+          "reason": "Check whether the selected sentences answer every part of the question. Reject a topical mention that does not state the requested fact.",
+          "ok": true,
+          "provider": "gemini",
+          "max_output_tokens": 700,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 259,
+          "output_tokens": 31,
+          "cost_usd": null,
+          "ms": 1791.0
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "input_tokens": 509,
+      "output_tokens": 88,
+      "cost_usd": null,
+      "latency_ms": 2142.1,
+      "budget": {
+        "charged_tokens": 597,
+        "token_limit": 24000,
+        "elapsed_ms": 2142.1,
+        "time_limit_ms": 90000.0
+      },
+      "id": "0864887baefe4bc99bec2a4c5daea8cc",
+      "conversation_id": "767f57f09bb44173a45ec209c32d6055"
+    },
+    {
+      "question": "Name the author of Pride and Prejudice, then identify the century in which she was born.",
+      "route": "direct",
+      "routing_reason": "Answer directly at the requested depth.",
+      "needs": {
+        "retrieval": false,
+        "arithmetic": false,
+        "media": "",
+        "depth": "short",
+        "verification": false,
+        "dependent": true
+      },
+      "planned_steps": [
+        {
+          "id": "author",
+          "op": "answer",
+          "input": "Name the author of Pride and Prejudice",
+          "depends_on": []
+        },
+        {
+          "id": "century",
+          "op": "answer",
+          "input": "Identify the century in which she was born",
+          "depends_on": [
+            "author"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "author",
+          "op": "answer",
+          "outcome": "completed",
+          "ms": 485.4
+        },
+        {
+          "id": "century",
+          "op": "answer",
+          "outcome": "completed",
+          "ms": 590.0
+        }
+      ],
+      "decisions": [],
+      "evidence": [],
+      "stop_reason": "accepted",
+      "reason": "The requested steps completed without an independent source check.",
+      "confidence": "medium",
+      "status": "answered",
+      "answer": "The author of *Pride and Prejudice* is **Jane Austen**.\n\nJane Austen was born in the **18th century** (specifically, in 1775).",
+      "sources": [],
+      "trace": [
+        {
+          "id": "planning",
+          "step": "plan workflow",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 900,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 600,
+          "output_tokens": 85,
+          "cost_usd": null,
+          "ms": 706.6
+        },
+        {
+          "id": "author",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 79,
+          "output_tokens": 32,
+          "cost_usd": null,
+          "ms": 485.3
+        },
+        {
+          "id": "century",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 103,
+          "output_tokens": 42,
+          "cost_usd": null,
+          "ms": 590.0
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 782,
+      "output_tokens": 159,
+      "cost_usd": null,
+      "latency_ms": 1786.9,
+      "budget": {
+        "charged_tokens": 941,
+        "token_limit": 24000,
+        "elapsed_ms": 1786.9,
+        "time_limit_ms": 90000.0
+      },
+      "id": "d2625342fe15479c91e381e5cf0b2cd7",
+      "conversation_id": "a3e902ac04484d288d51a4f088d21385"
+    },
+    {
+      "question": "From our notes, what is the combined total of primary capacity and standby capacity?",
+      "route": "guided",
+      "routing_reason": "The request needs facts from the knowledge index.",
+      "needs": {
+        "retrieval": true,
+        "arithmetic": true,
+        "media": "",
+        "depth": "short",
+        "verification": true,
+        "dependent": true
+      },
+      "planned_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "input": "From our notes, what is the combined total of primary capacity and standby capacity?",
+          "depends_on": []
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "input": "From our notes, what is the combined total of primary capacity and standby capacity?",
+          "depends_on": [
+            "passages"
+          ]
+        }
+      ],
+      "executed_steps": [
+        {
+          "id": "passages",
+          "op": "retrieve",
+          "outcome": "completed",
+          "ms": 147.6
+        },
+        {
+          "id": "support",
+          "op": "evidence",
+          "outcome": "stopped",
+          "ms": 1716.7,
+          "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact."
+        }
+      ],
+      "decisions": [
+        "Planning fallback (ValidationError). Value error, Use arithmetic with one placeholder vN per numeric dependency Using the bounded local plan.",
+        "Candidate lacks a verifiable answer span for the requested fact."
+      ],
+      "evidence": [],
+      "stop_reason": "missing_evidence",
+      "reason": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "confidence": "low",
+      "status": "unresolved",
+      "answer": "Insufficient evidence. The retrieved passages do not establish the requested fact.",
+      "sources": [
+        {
+          "source": "capacity-test",
+          "text": "\ufeffSynthetic evaluation fixture for the capacity exercise. Primary capacity is 200 units. Standby capacity is 50 units.",
+          "score": 0.6424365043640137
+        },
+        {
+          "source": "recovery-guide",
+          "text": "Warm standby keeps a smaller working copy of the application running in the recovery region. During failover the team scales that copy up.",
+          "score": 0.4095745086669922
+        }
+      ],
+      "trace": [
+        {
+          "id": "planning",
+          "step": "plan workflow",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 900,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 597,
+          "output_tokens": 117,
+          "cost_usd": null,
+          "ms": 585.1
+        },
+        {
+          "id": "passages",
+          "step": "retrieve",
+          "reason": null,
+          "ok": true,
+          "ms": 147.4
+        },
+        {
+          "id": "support",
+          "step": "groq answer",
+          "reason": null,
+          "ok": true,
+          "provider": "groq",
+          "max_output_tokens": 700,
+          "model": "openai/gpt-oss-20b",
+          "input_tokens": 246,
+          "output_tokens": 58,
+          "cost_usd": null,
+          "ms": 635.1
+        },
+        {
+          "id": "support",
+          "step": "gemini verification",
+          "reason": "Candidate lacks a verifiable answer span for the requested fact.",
+          "ok": true,
+          "provider": "gemini",
+          "max_output_tokens": 700,
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 249,
+          "output_tokens": 8,
+          "cost_usd": null,
+          "ms": 1081.2
+        }
+      ],
+      "call_budget": 4,
+      "model_calls": 3,
+      "tool_calls": 1,
+      "input_tokens": 1092,
+      "output_tokens": 183,
+      "cost_usd": null,
+      "latency_ms": 2455.8,
+      "budget": {
+        "charged_tokens": 1275,
+        "token_limit": 24000,
+        "elapsed_ms": 2455.8,
+        "time_limit_ms": 90000.0
+      },
+      "id": "6c1d768ba4c3427abd0a914998b38a2e",
+      "conversation_id": "e4ddc1be12584c3f99def85b352e8243"
+    }
+  ]
+}
