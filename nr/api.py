@@ -18,9 +18,9 @@ from nr.memory import Memory
 
 
 @asynccontextmanager
-async def lifespan(app):
+async def lifespan(app, *, transport=None):
     migrate()
-    async with httpx.AsyncClient(timeout=65) as client:
+    async with httpx.AsyncClient(timeout=65, transport=transport) as client:
         app.state.client = client
         yield
 

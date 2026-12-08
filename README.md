@@ -1,6 +1,6 @@
 # NeuroRoute
 
-An adaptive inference demo with a React, Vite, TypeScript and Tailwind CSS frontend and three FastAPI backend services. Each runs in its own process and container. Only the orchestrator owns the SQLite database. Providers communicate with the inference service over HTTPS.
+An adaptive inference demo with a React, Vite, TypeScript and Tailwind CSS frontend and three FastAPI backend services. Docker Compose runs each service in its own process and container. Only the orchestrator owns the SQLite database. Providers communicate with the inference service over HTTPS.
 
 ## Run on Windows
 
@@ -26,6 +26,14 @@ docker compose exec tools python -c "import httpx; r=httpx.post('http://localhos
 ```
 
 Choose **Search knowledge files** to force retrieval. Adaptive also recognizes named projects and internal topics from the indexed corpus. Upload a small PNG, JPEG, WAV, or MP3 to use Gemini for media. Running `docker compose down` stops the services and preserves named volumes.
+
+## Deploy a demo on Render Free
+
+Create a **Docker Web Service** from this repository. Leave Root Directory and Docker Command blank. In Advanced, set Docker Build Context Directory to `.`, Dockerfile Path to `./Dockerfile.render`, and Health Check Path to `/api/health`.
+
+Add `GROQ_API_KEY` and `GEMINI_API_KEY` in the service's Environment settings. For media search, add the optional variables described under Internet-assisted audio answers. For Google login, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI=https://YOUR-SERVICE.onrender.com/auth/google/callback`. Register that exact callback and the public HTTPS origin with Google. Secure session cookies are enabled in this build.
+
+This demo serves the UI and API in one process. The local embedding model and knowledge-file retrieval are disabled on this build. Calculator, model inference, and configured media lookup tools are available. Render Free can discard its local SQLite database when the service spins down, restarts, or redeploys, so treat accounts, conversations, and saved uploads as temporary.
 
 ## Accounts and chat history
 

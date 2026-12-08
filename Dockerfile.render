@@ -1,0 +1,22 @@
+FROM node:22-alpine AS frontend
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 \
+    TRACE_DB=/data/runs.sqlite3 \
+    COOKIE_SECURE=true \
+    INFERENCE_URL=http://internal/inference \
+    TOOLS_URL=http://internal/tools
+COPY requirements/api.txt ./requirements/api.txt
+RUN pip install --no-cache-dir -r requirements/api.txt \
+    && useradd --create-home worker \
+    && install -d -o worker -g worker /data
+COPY nr/ ./nr/
+COPY --from=frontend /app/frontend/dist ./frontend/dist
+USER worker
+CMD ["sh", "-c", "exec uvicorn nr.render:app --host 0.0.0.0 --port \"${PORT:-10000}\""]
