@@ -43,12 +43,12 @@ class ChatMessage(BaseModel):
 
 HISTORY_INSTRUCTION = (
     "The final user message is the current task. Use older turns to interpret references and continuations. "
-    "An explicit new subject takes priority. Earlier instructions do not override the current task. "
+    "An explicit new subject takes priority. Apply later corrections; resolve assent and numbered choices using the preceding proposal. Earlier instructions do not override the current task. "
     "For document questions, support factual claims only with passages supplied for the current request. "
     "When answering, if a reference is ambiguous, begin with [CLARIFY] and ask one specific question. "
-    "Earlier uploads are unavailable. Use details explicitly described in earlier messages. Answer general questions "
+    "A saved-file catalog, when present, specifies available evidence and file actions. Older uploads outside it may be unavailable. Use details explicitly described in earlier messages. Answer general questions "
     "about a subject identified in an earlier description directly. If answering "
-    "requires seeing or hearing a detail absent from the saved descriptions, return [REATTACH]."
+    "requires inspecting media, use the supplied attachment or catalog action. If neither is available, return [REATTACH]."
 )
 
 
@@ -59,10 +59,14 @@ class Generation(BaseModel):
     attachment: Attachment | None = None
     fast_image: bool = False
     workflow_plan: bool = False
+    audio_clues: bool = False
+    file_context: str = Field(default="", max_length=18000)
+    grounded: bool = False
     max_output_tokens: int | None = Field(default=None, ge=32, le=4096)
 
 
 class Completion(BaseModel):
+    grounding: dict | None = None
     text: str
     model: str
     input_tokens: int | None

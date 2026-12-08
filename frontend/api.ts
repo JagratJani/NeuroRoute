@@ -12,6 +12,8 @@ type Attachment = {
 };
 type Question = {
   conversation_id?: string;
+  filename?: string;
+  attachment_id?: string;
   text: string;
   documents: boolean;
   mode: Mode;
@@ -31,7 +33,10 @@ export interface Step {
   error?: string;
   http_status?: number;
 }
+type FileReference = {id: string; name: string; mime: string; result_id?: string; supporting_results?: {id:string; name:string; result_id:string}[]};
 export interface Run {
+  uploaded_file?: FileReference;
+  attachment_used?: FileReference;
   conversation_id: string;
   id: string;
   answer: string;
@@ -51,7 +56,8 @@ export interface Run {
   stop_reason?: string;
   tool_calls?: number;
   budget?: { charged_tokens: number; token_limit: number; elapsed_ms: number; time_limit_ms: number };
-  sources: { source: string; text: string; score: number }[];
+  search_suggestions?: string;
+  sources: { source: string; text: string; score?: number; url?: string }[];
 }
 async function attachment(file: File): Promise<Attachment> {
   const suffix = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -131,9 +137,13 @@ export async function ask(
   conversation_id: string | undefined,
   user: User,
   signal: AbortSignal,
+  attachment_id?: string,
 ): Promise<Run> {
   const payload: Question = { text, documents, mode, conversation_id };
-  if (file) payload.attachment = await attachment(file);
+  if (file) {
+    payload.filename = file.name;
+    payload.attachment = await attachment(file);
+  } else if (attachment_id) payload.attachment_id = attachment_id;
   return request<Run>("/ask", {
     body: payload,
     user,

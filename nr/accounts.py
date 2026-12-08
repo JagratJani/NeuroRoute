@@ -57,6 +57,9 @@ def migrate():
                 id INTEGER PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id),
                 role TEXT CHECK(role IN ('user','assistant')) NOT NULL, text TEXT NOT NULL,
                 sources TEXT, run_id TEXT UNIQUE REFERENCES runs(id));
+            CREATE TABLE IF NOT EXISTS uploads(
+                id TEXT PRIMARY KEY, message_id INTEGER UNIQUE NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+                name TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL);
             CREATE INDEX IF NOT EXISTS chat_order ON messages(conversation_id,id);
             COMMIT;
         """)

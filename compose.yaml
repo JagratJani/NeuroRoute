@@ -22,6 +22,9 @@ services:
       context: .
       args: {PROFILE: tools}
     command: uvicorn nr.tools:app --host 0.0.0.0 --port 8000
+    environment:
+      AUDD_API_TOKEN: ${AUDD_API_TOKEN:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
     healthcheck: *health
     volumes: ["models:/home/worker/.cache"]
   api:

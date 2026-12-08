@@ -196,3 +196,122 @@ def test_fixed_rejects_history_only_claim_with_reused_source_name():
         return completion('{"supported":true,"claims":[{"source":"guide","quote":"Security owns Cedar."}]}')
     r = asyncio.run(execute(Question(text="Who owns it?", mode="fixed"), invoke, history=history))
     assert r["status"] == "unresolved" and "Security" not in r["answer"] and r["model_calls"] == 1
+
+@pytest.mark.parametrize("mode", ["adaptive", "fixed"])
+def test_saved_audio_memory(client, monkeypatch, mode):
+    clips = [{"mime":"audio/mpeg","data":s} for s in ("Y2xpcC0x","Y2xpcC0y")]
+    selected = []
+    inspections = []
+
+    async def provider(service, path, body):
+        if path == "/music":
+            inspections.append(body)
+            return {"title":"Paper Boat","artist":"Sample Artist"}
+        if body.get("attachment"):
+            if "selected" in body["prompt"].lower():
+                inspections.append(body["attachment"])
+                return completion("Paper Boat by Sample Artist")
+            return completion("A recording with a singer and guitar.")
+        prompt = body["prompt"]
+        catalog = body.get("file_context", "")
+        if prompt == "Explain Docker":
+            return completion("Docker packages applications.")
+        if prompt == "Who was on vocals in that recording?":
+            return completion("The recording credits Sample Artist.")
+        if prompt == "Who is performing?" and len(selected) == 2:
+            return completion("[CLARIFY] Which clip, one.mp3 or two.mp3?")
+        if prompt == "Inspect my selection":
+            assert selected[1] in catalog and selected[0] not in catalog
+            return completion(f"[INSPECT {selected[1]}]")
+        assert selected[0] in catalog and body["attachment"] is None
+        return completion(f"[MUSIC {selected[0]}]")
+
+    monkeypatch.setattr(api, "invoke", provider)
+    first = ask(client,"Tell me about the file.",mode=mode,attachment=clips[0],filename="one.mp3")
+    chat = first["conversation_id"]
+    selected.append(first["uploaded_file"]["id"])
+    ask(client,"Explain Docker",chat,mode=mode)
+    client.post("/auth/logout")
+    client.post("/auth/login",json=CREDENTIALS)
+    assert client.get("/conversations/"+chat).json()[1]["run"]["uploaded_file"]["id"] == selected[0]
+    found = ask(client,"Tell me the name of the song",chat,mode=mode)
+    assert "Paper Boat" in found["answer"] and found["attachment_used"]["id"] == selected[0]
+    assert inspections == [clips[0]]
+    if mode == "adaptive":
+        credited = ask(client,"Who was on vocals in that recording?",chat)
+        assert credited["attachment_used"]["result_id"] == found["id"] and credited["tool_calls"] == 0
+    second = ask(client,"Describe this recording",chat,mode=mode,attachment=clips[1],filename="two.mp3")
+    selected.append(second["uploaded_file"]["id"])
+    assert ask(client,"Who is performing?",chat,mode=mode)["status"] == "unresolved"
+    first_again = ask(client,"What was the first clip called?",chat,mode=mode)
+    assert "Paper Boat" in first_again["answer"]
+    if mode == "adaptive":
+        assert inspections == [clips[0]] and first_again["attachment_used"]["result_id"] == found["id"]
+    ask(client,"Inspect my selection",chat,mode=mode,attachment_id=selected[1])
+    assert inspections[-1] == clips[1]
+    fresh = ask(client,"Explain Docker")
+    bad = {"text":"Inspect", "attachment_id":selected[0], "conversation_id":fresh["conversation_id"]}
+    assert client.post("/ask",json=bad).status_code == 404
+    client.post("/auth/logout")
+    client.post("/auth/register",json={**CREDENTIALS,"email":"other@test.org"})
+    assert client.post("/ask",json={**bad,"conversation_id":chat}).status_code == 404
+
+
+def test_recall_corrected_older_turn(client, monkeypatch):
+    async def provider(service, path, body):
+        if body["prompt"] == "What should I put on the invitation?":
+            history = body["history"]
+            assert any("Actually" in m["text"] and "Tuesday" in m["text"] and m["role"] == "user" for m in history)
+            return completion("Tuesday")
+        return completion("Understood.")
+    monkeypatch.setattr(api, "invoke", provider)
+    chat = ask(client,"Remember the event is on Monday.")["conversation_id"]
+    ask(client,"Actually, change it to Tuesday.",chat)
+    for i in range(9):
+        ask(client,f"Tell me a fact about item {i}.",chat)
+    assert ask(client,"What should I put on the invitation?",chat)["answer"] == "Tuesday"
+
+def test_server_guards_ambiguous_selection_and_legacy_file(client, monkeypatch):
+    files = []
+
+    async def guess(service, path, body):
+        if body.get("attachment"):
+            return completion("A vocal recording.")
+        return completion(f"[MUSIC {files[-1]}]")
+
+    monkeypatch.setattr(api, "invoke", guess)
+    clip = {"mime":"audio/mpeg", "data":"AAAA"}
+    first = ask(client,"Describe",attachment=clip,filename="alpha.mp3")
+    chat = first["conversation_id"]
+    second = ask(client,"Describe",chat,attachment=clip,filename="beta.mp3")
+    files.append(second["uploaded_file"]["id"])
+    ambiguous = ask(client,"Who is singing?",chat)
+    assert ambiguous["status"] == "unresolved" and "alpha.mp3" in ambiguous["answer"]
+    assert ambiguous["tool_calls"] == 0
+    # Simulate a run saved by the version that retained only the media type.
+    with closing(api.db()) as conn, conn:
+        conn.execute("DELETE FROM uploads WHERE id=?", (first["uploaded_file"]["id"],))
+        conn.execute("UPDATE runs SET metrics=json_remove(metrics,'$.attachment_used','$.uploaded_file') WHERE id=?",
+                     (first["id"],))
+    legacy = ask(client,"What song is playing in the first clip?",chat)
+    assert legacy["status"] == "unresolved" and "reattach" in legacy["answer"]
+
+@pytest.mark.parametrize("mode", ["adaptive", "fixed"])
+def test_pending_choice_keeps_assistant_options(client, monkeypatch, mode):
+    proposals = "I can (1) draft a note or (2) prepare an invitation."
+    confirmation = "Shall I prepare the invitation for Tuesday?"
+    async def provider(service, path, body):
+        prompt = body["prompt"]
+        if prompt == "Offer two ways to announce our Tuesday meeting.":
+            return completion(proposals)
+        assert body["attachment"] is None
+        if prompt == "Do the second one.":
+            assert body["history"][-1] == {"role":"assistant","text":proposals}
+            return completion(confirmation)
+        assert body["history"][-2:] == [{"role":"user","text":"Do the second one."},
+                                        {"role":"assistant","text":confirmation}]
+        return completion("You are invited to our Tuesday meeting.")
+    monkeypatch.setattr(api, "invoke", provider)
+    chat = ask(client,"Offer two ways to announce our Tuesday meeting.",mode=mode)["conversation_id"]
+    assert ask(client,"Do the second one.",chat,mode=mode)["answer"] == confirmation
+    assert "Tuesday" in ask(client,"Yes, go ahead.",chat,mode=mode)["answer"]

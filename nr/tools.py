@@ -10,6 +10,7 @@ from threading import Lock, Thread
 from fastapi import FastAPI, HTTPException
 
 from nr.contracts import Expression, Passage, Search
+from nr.media_tools import router as media_router
 
 INDEX_LOCK = Lock()
 
@@ -29,6 +30,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="NeuroRoute tools", lifespan=lifespan)
+app.include_router(media_router)
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
        ast.Div: operator.truediv, ast.USub: operator.neg, ast.UAdd: operator.pos}
 

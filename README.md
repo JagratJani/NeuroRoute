@@ -29,7 +29,7 @@ Choose **Search knowledge files** to force retrieval. Adaptive also recognizes n
 
 ## Accounts and chat history
 
-Follow-up questions use up to six recent question-and-answer pairs from the selected chat, including after reopening it from History. Both modes receive the saved text in order. For example, after describing a photo of a cricket bat, ask “What is famous about this sport?” A new chat starts with empty context. Reattach the original image or recording if the next question requires a detail the earlier answer did not describe. Document follow-ups retrieve passages again for the current question.
+Both modes receive up to six turns from the selected chat, in their original order. Recent turns get priority, with room for older turns ranked by topic overlap and corrections. Refresh restores the active conversation in the same browser tab. New chat starts without prior context. Use the Saved file selector to identify an upload explicitly, or refer to it in your question. Answers show the file or saved result they used. Document-grounded questions retrieve current passages.
 
 Open the workspace and select **Sign up**. Enter an email and a password of at least 10 characters. Registration signs you in immediately. Use **New chat** to start another conversation and **History** to reopen one, continue it or inspect a previous answer's saved metrics. Each new question gets its own plan and budget. Logging out clears the workspace and revokes that browser session.
 
@@ -37,7 +37,7 @@ The API stores normalized unique emails, Argon2id password hashes and hashes of 
 
 API clients register or log in at `POST /auth/register` or `POST /auth/login` with JSON email and password fields. Keep the response cookie in a cookie jar. All POST requests, including authentication and /ask, require the custom `X-NeuroRoute-CSRF: 1` header. The server does not grant cross-origin CORS access. Use `GET /auth/me` to check a session and `POST /auth/logout` to end it. Through Vite or nginx, prefix API paths with /api.
 
-SQLite migrates in place on startup. Existing unowned runs remain in the volume and are inaccessible through account endpoints. Conversation history contains question text, answers, retrieved passages and links to original runs. Uploaded file bytes are not retained. The HTTP smoke test and benchmark register fresh test accounts in the selected database.
+SQLite migrates in place on startup. Existing unowned runs remain in the volume and are inaccessible through account endpoints. Conversation history contains question text, answers, retrieved passages and links to original runs. New uploads are stored as private SQLite blobs in the runs volume, linked to the original chat message. Existing chats migrate in place. Legacy uploads without stored bytes may need reattachment. The HTTP smoke test and benchmark register fresh test accounts in the selected database.
 
 ### Continue with Google
 
@@ -64,7 +64,7 @@ Use Enter to send and Shift+Enter for a new line. Drag the divider or focus it a
 
 Docker Compose handles process orchestration, health checks, private networking and volumes. A typed Python planner and execution state machine handle decisions inside each request. The router combines local rules with schema-validated model plans. A request's outcome can trigger a different next step. Policy weights do not train themselves from traffic.
 
-SQLite in WAL mode suits one orchestrator and one machine. It stores timings, decisions, model identifiers, token counts and outcomes. Plan inputs, execution outcomes and supporting quotes are saved with the owner's run. Uploaded bytes are discarded after the request. The tools service embeds bundled UTF-8 text files in `knowledge/` by paragraph, and ranks normalized vectors by dot product. Add documents there and rebuild the tools image. The corpus is intended for a small demo.
+SQLite in WAL mode suits one orchestrator and one machine. It stores timings, decisions, model identifiers, token counts and outcomes. Plan inputs, execution outcomes and supporting quotes are saved with the owner's run. Upload bytes are stored once per uploaded message in the private chat database. The tools service embeds bundled UTF-8 text files in `knowledge/` by paragraph, and ranks normalized vectors by dot product. Add documents there and rebuild the tools image. The corpus is intended for a small demo.
 
 ## Decision policy
 
@@ -76,7 +76,7 @@ Adaptive estimates retrieval, numeric inputs, media, answer depth, verification 
 | Ordinary text or media | Use Groq for text and Gemini for attachments. A detailed answer can use a larger output cap. Explicit uncertainty can trigger a targeted review. |
 | Internal facts | Search the existing MiniLM index. Known project ownership and exact failover-time questions have local evidence checks. For other questions a model selects source sentences. A review can repair unsupported selections. The answer quotes the matched passage. |
 | Dependent calculation | Retrieve and bind labelled quantities to source sentences, calculate from those values, then interpret the result. Missing or conflicting inputs stop the calculation and preserve supported facts. |
-| Fixed | Use the original one-call Gemini policy, its original prompt, and retrieval only for the explicit control or original document keywords. |
+| Fixed | Use Gemini for answers. Resolving an indirect file reference can require a second call to inspect that file. |
 
 The default Adaptive limits are 4 model attempts, 24,000 tokens and 90 seconds. Set `ADAPTIVE_MAX_CALLS`, `ADAPTIVE_MAX_TOKENS` and `ADAPTIVE_MAX_SECONDS` in the Compose environment to change them. The ledger reserves input and capped output before dispatch. It reconciles the reservation against provider-reported usage and retains it for unmetered attempts. Text admission uses UTF-8 bytes plus framing. Media admission estimates input tokens, so provider-reported usage can differ. The UI displays charged budget separately from actual usage. Leave pricing empty for unknown cost, or set the matching provider/model input and output USD per million tokens. Confidence reports what was checked. A direct model answer has no independent source check.
 
@@ -106,3 +106,15 @@ docker compose -p neuroroute-eval -f compose.yaml -f evaluation/compose.yaml up 
 Each run requires a new output path. The regular chat database and knowledge files stay separate from the benchmark fixtures. Results, scoring criteria, limitations and presentation questions are in [the evaluation report](evaluation/report.md).
 
 Use `docker compose logs api tools inference ui` for runtime diagnostics. Run history is addressable at `GET /runs/{id}`. The Compose ports bind to localhost for local access.
+
+### Internet-assisted audio answers
+
+In Adaptive mode, attach a short WAV or MP3 and ask for a transcript, the source of a quotation, a YouTube video, a public social post, or the name of a song. Transcription uses Gemini alone. Source lookup sends the clip to Gemini for audible clues, then sends text to search. Search citations support individual findings. A video with a similar description is only a possible match. Only song identification sends the file to AudD. Reopened chats can inspect saved uploads. Use the Saved file selector to disambiguate similar recordings.
+
+Configure server-side keys in the project .env and rebuild with `docker compose up --build -d --wait`.
+
+- Set `GEMINI_API_KEY` and `GEMINI_MODEL` for audio. Set `GEMINI_SEARCH_MODEL` to a model supporting Google Search grounding in your project. An empty value disables grounding. [Gemini grounding setup](https://ai.google.dev/gemini-api/docs/google-search)
+- Optionally enable YouTube Data API v3 in Google Cloud and set `YOUTUBE_API_KEY`. Missing credentials or an empty video search fall back to a YouTube-scoped Google query. [YouTube search](https://developers.google.com/youtube/v3/docs/search/list)
+- Optionally set `AUDD_API_TOKEN` for music recognition. Use a short excerpt with clear music. [AudD documentation](https://docs.audd.io/)
+
+The metrics panel records individual provider attempts and fallback decisions. Grounding, video search and music recognition show unavailable cost when the provider has supplied no billing amount.

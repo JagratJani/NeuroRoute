@@ -48,10 +48,20 @@ async def fixed(q, invoke, context=None):
         if q.attachment:
             prompt = ("Use the attached media as evidence. Answer the user's question directly and state "
                       "when the requested detail cannot be determined from the media.\n" + prompt)
-        calls = 1
+        local_action = context.memory.local_action() if context.memory and not q.attachment else ""
+        calls = int(not local_action)
         payload = dict(provider="gemini", prompt=prompt, fast_image=False,
                        attachment=q.attachment.model_dump() if q.attachment else None, **context.payload())
-        answer = (await step("inference", "/generate", payload, "gemini answer"))["text"].strip()
+        answer = local_action or (await step("inference", "/generate", payload, "gemini answer"))["text"].strip()
+        choice = context.memory.resolve(answer) if context.memory and not q.attachment else None
+        if choice:
+            action, value = choice
+            if action in ("saved","clarify"):
+                answer = ("[CLARIFY] " if action == "clarify" else "") + value
+            else:
+                calls += 1
+                payload.update(attachment=value.model_dump(), file_context="", prompt="Inspect the selected file. " + prompt)
+                answer = (await step("inference", "/generate", payload, "inspect saved file"))["text"].strip()
         clarification = clarification_reply(answer, context.media)
         if docs and context.topic and not clarification:
             answer = render(cited_claims(answer, q.text, sources))
@@ -75,15 +85,18 @@ async def fixed(q, invoke, context=None):
                     reason = detail
             except (ValueError, AttributeError):
                 pass
-    return dict(route="fixed", routing_reason="Baseline uses Gemini once.", answer=answer, status=status,
+    return dict(route="fixed", routing_reason="Gemini resolved the reference and inspected the saved file." if calls > 1 else "Fixed uses Gemini.", answer=answer, status=status,
                 confidence=confidence, reason=reason, sources=sources, trace=trace, model_calls=calls,
-                call_budget=1, cost_usd=trace[-1].get("cost_usd") if calls else 0,
+                call_budget=max(1,calls), cost_usd=sum(e["cost_usd"] for e in trace if "model" in e) if all(e.get("cost_usd") is not None for e in trace if e["step"] != "retrieve") else None,
                 latency_ms=round((perf_counter() - start) * 1000, 1))
 
 
-async def execute(q, invoke, *, history=(), limits=None):
+async def execute(q, invoke, *, history=(), limits=None, memory=None):
     tick = perf_counter()
     q, context = resolve(q, history)
+    context.memory = memory
+    if memory and memory.files and context.clarification.startswith('Please reattach'):
+        context.clarification = ''
     if context.clarification:
         return dict(route="clarification", routing_reason="The request needs more information from this chat.",
                     answer=context.clarification, status="unresolved", confidence="low", reason=context.clarification,

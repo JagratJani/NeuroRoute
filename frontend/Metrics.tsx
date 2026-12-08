@@ -78,6 +78,7 @@ export function Metrics({ run }: { run?: Run }) {
                   : s.ok ? "Succeeded" : "Failed"} {s.error} {s.http_status}
               </p>
               {s.plan_status === "rejected" && <p>{s.reason}</p>}
+              {['YouTube Data API search', 'AudD recognition'].includes(s.step) && <p>Cost: {cost(s.cost_usd)}</p>}
               {s.model && (
                 <p>
                   {s.model} · {s.input_tokens ?? missing} input ·{" "}

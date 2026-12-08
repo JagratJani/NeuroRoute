@@ -19,6 +19,12 @@ async def generate(req: Generation):
     prefix = req.provider.upper()
     key = os.getenv(prefix + "_API_KEY")
     model = os.getenv(prefix + "_MODEL")
+    if req.grounded:
+        if req.provider != "gemini" or req.attachment:
+            raise HTTPException(422, "Search accepts Gemini text requests only.")
+        model = os.getenv("GEMINI_SEARCH_MODEL", "gemini-3.5-flash-lite")
+        if not model:
+            raise HTTPException(503, "Google Search is disabled.")
     if not key or not model:
         raise HTTPException(503, f"Configure {prefix}_API_KEY and {prefix}_MODEL")
     fast_image = (
@@ -27,6 +33,7 @@ async def generate(req: Generation):
     )
     if fast_image:
         model = os.getenv("GEMINI_IMAGE_MODEL") or "gemini-3.5-flash-lite"
+    system = HISTORY_INSTRUCTION + ("\n" + req.file_context if req.file_context else "")
     if req.provider == "groq":
         if req.attachment:
             raise HTTPException(422, "Use Gemini for media")
@@ -34,7 +41,7 @@ async def generate(req: Generation):
         headers = {"Authorization": "Bearer " + key}
         messages = []
         if req.history:
-            messages.append({"role": "system", "content": HISTORY_INSTRUCTION})
+            messages.append({"role": "system", "content": system})
             messages.extend({"role": m.role, "content": m.content} for m in req.history)
         messages.append({"role": "user", "content": req.prompt})
         body = {"model": model, "messages": messages,
@@ -55,6 +62,10 @@ async def generate(req: Generation):
         if req.attachment:
             parts.append({"inline_data": {"mime_type": req.attachment.mime, "data": req.attachment.data}})
         config = {"maxOutputTokens": req.max_output_tokens or 4096}
+        if req.audio_clues:
+            config.update(responseMimeType="application/json", responseSchema={
+                "type": "OBJECT", "properties": {"heard": {"type": "STRING"}, "query": {"type": "STRING"},
+                                                 "video": {"type": "BOOLEAN"}}, "required": ["heard", "query", "video"]})
         if model == "gemini-3.8-flash":
             config["thinkingConfig"] = {"thinkingLevel": "low"}
         elif model == "gemini-3.5-flash-lite":
@@ -63,8 +74,10 @@ async def generate(req: Generation):
                     for m in req.history]
         contents.append({"role": "user", "parts": parts})
         body = {"contents": contents, "generationConfig": config}
+        if req.grounded:
+            body["tools"] = [{"google_search": {}}]
         if req.history:
-            body["systemInstruction"] = {"parts": [{"text": HISTORY_INSTRUCTION}]}
+            body["systemInstruction"] = {"parts": [{"text": system}]}
     error_headers = {"X-NeuroRoute-Model": model}
     finish_reason = None
     try:
@@ -117,7 +130,8 @@ async def generate(req: Generation):
         raise HTTPException(502, f"{req.provider} API returned HTTP {code}.", headers=error_headers) from exc
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(502, f"{req.provider} did not return a usable completion", headers=error_headers) from exc
-    return Completion(text=answer, model=reported_model, input_tokens=inp, output_tokens=out, cost_usd=cost,
+    return Completion(text=answer, model=reported_model, input_tokens=inp, output_tokens=out, cost_usd=None if req.grounded else cost,
+                      grounding=candidate.get("groundingMetadata", {}) if req.grounded else None,
                       finish_reason=finish_reason)
 
 

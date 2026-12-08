@@ -5,6 +5,7 @@ from time import perf_counter
 from typing import TypedDict
 
 import httpx
+from nr import audio
 from langgraph.graph import END, START, StateGraph
 
 from nr.budget import Exhausted, Ledger, Limits
@@ -35,6 +36,11 @@ class Session:
         self.q = question
         self.ledger = Ledger(invoke, limits or Limits.configured(), context)
         self.decision = estimate(question)
+        self.audio_lookup = bool(self.ledger.context.song or (self.decision.route == "media" and audio.intent(question.text)))
+        self.suggestions = ""
+        if self.audio_lookup:
+            self.decision.route = "audio_lookup"
+            self.decision.reason = "Identify the recording or find public sources using audio clues."
         if self.decision.route == "calculator":
             self.ledger.limits = Limits(0, self.ledger.limits.tokens, self.ledger.limits.seconds)
         self.plan = self.decision.workflow
@@ -216,6 +222,8 @@ class Session:
         return Value(f"The calculated share is {pct:g} per 100 ({pct:g}%).")
 
     async def answer(self, s):
+        if self.audio_lookup:
+            return Value(await audio.lookup(self))
         parents = self.parents(s)
         split = self.decision.route == "split_answer"
         primary = "gemini" if self.q.attachment or (split and parents) or self.decision.route == "reviewed" else "groq"
@@ -233,8 +241,10 @@ class Session:
             cap = 96
         elif self.decision.needs.depth == "short" and primary == "groq" and DEFINITION.match(s.input):
             cap = 256
+        memory = self.ledger.context.memory
+        local_action = memory.local_action() if memory and not self.q.attachment else ""
         try:
-            raw = await self.model(primary, prompt, label, cap, self.q.attachment, fast_image,
+            raw = local_action or await self.model(primary, prompt, label, cap, self.q.attachment, fast_image,
                                           timeout=12 if fast_image else None)
         except FAILURES as exc:
             if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 422:
@@ -247,6 +257,22 @@ class Session:
             label = ("Gemini image fallback" if fast_image else
                      "groq detailed fallback" if split and parents else primary + " fallback")
             raw = await self.model(primary, prompt, label, cap, self.q.attachment, reason=why)
+        choice = memory.resolve(raw) if memory and not self.q.attachment else None
+        if choice:
+            action, value = choice
+            if action == "clarify":
+                raise Stop("clarification_needed", value)
+            if action == "saved":
+                return Value(value)
+            self.ledger.context.memory = None  # This pass already has the selected evidence.
+            self.q = self.q.model_copy(update={"attachment":value})
+            if action == "MUSIC":
+                self.audio_lookup = True
+                self.decision.route = "audio_lookup"
+                self.decision.reason = "The request refers to a saved recording."
+                return Value(await audio.lookup(self, identify=True))
+            return Value(await self.model("gemini", "Use the selected attachment as evidence. " + prompt,
+                                          "inspect saved file", cap, value))
         if UNCERTAIN.search(raw) and not any(p.op == "review" and s.id in p.depends_on for p in self.plan.steps):
             if self.q.attachment:
                 raise Stop("uncertain_media", raw)
@@ -338,12 +364,24 @@ class Session:
             reason = self.stop.reason
             parts.append(reason)
         planned = [s.model_dump() for s in steps]
+        metrics = self.ledger.metrics()
+        if any(e["step"] == "AudD recognition" for e in self.ledger.trace):
+            metrics["cost_usd"] = None
+        if self.audio_lookup:
+            if any(e["step"] in ("AudD recognition", "YouTube Data API search") for e in self.ledger.trace):
+                metrics["cost_usd"] = None
+            if not self.stop:
+                reason = "Recording recognition and cited search findings are reported separately."
+                if not self.sources and not self.recognized:
+                    self.stop = Stop("no_match", "No reliable match.")
         return dict(route=self.decision.route, routing_reason=self.decision.reason, needs=asdict(self.decision.needs),
+                    **({"search_suggestions": self.suggestions} if self.suggestions else {}),
+                    **({"recognized_song": self.recognized_song} if hasattr(self, "recognized_song") else {}),
                     planned_steps=planned, executed_steps=self.executed, decisions=self.reasons, evidence=refs,
                     stop_reason=self.stop.kind if self.stop else "accepted", reason=reason,
                     confidence="low" if self.stop else "high" if local or refs else "medium",
                     status=self.stop.status if self.stop else "answered", answer="\n\n".join(parts),
-                    sources=self.sources, **self.ledger.metrics())
+                    sources=self.sources, **metrics)
 
 
 class State(TypedDict):

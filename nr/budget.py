@@ -62,6 +62,8 @@ class Ledger:
                 reply = await self.invoke(service, path, body)
             event["ok"] = True
             if service == "inference":
+                if body.get("grounded"):
+                    event["grounding"] = {"groundingMetadata": reply.get("grounding") or {}}
                 event.update({k: reply.get(k) for k in ("model", "input_tokens", "output_tokens", "cost_usd")})
                 if body.get("workflow_plan"):
                     event["provider_status"] = "completed"
@@ -88,12 +90,14 @@ class Ledger:
             event["ms"] = round(1000 * (perf_counter() - tick), 1)
 
     async def model(self, provider, prompt, label, cap=700, attachment=None, fast_image=False, timeout=None, reason=None,
-                    *, workflow_plan=False):
+                    *, workflow_plan=False, grounded=False, audio_clues=False):
         self.remaining()
         if self.calls >= self.limits.calls:
             raise Exhausted("Model-call budget exhausted before " + label + ".")
         # Reserve prompt bytes conservatively plus message framing. Media estimates are reconciled with usage.
         input_reserve = len(prompt.encode()) + 32
+        if self.context.memory:
+            input_reserve += len(self.context.memory.prompt().encode())
         if workflow_plan:
             input_reserve += len(json.dumps(workflow_output_schema()).encode())
         if self.context.messages:
@@ -110,7 +114,9 @@ class Ledger:
             result = await self.request("inference", "/generate", {
                 "provider": provider, "prompt": prompt, "max_output_tokens": cap,
                 "attachment": attachment.model_dump() if attachment else None, "fast_image": fast_image,
-                **self.context.payload(),
+                **({} if grounded else self.context.payload()),
+                **({"audio_clues": True} if audio_clues else {}),
+                **({"grounded": True} if grounded else {}),
                 **({"workflow_plan": True} if workflow_plan else {}),
             }, label, timeout, reason)
         finally:

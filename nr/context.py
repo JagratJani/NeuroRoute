@@ -1,9 +1,13 @@
 """Server-owned chat history and local resolution before tool selection."""
+import heapq
+import json
 import re
+from itertools import islice
 from dataclasses import dataclass
 
 from nr.contracts import ChatMessage
 from nr.evidence import entities
+from nr.memory import Memory
 from nr.planning import DOCUMENTS
 
 MAX_TURNS = 6
@@ -27,13 +31,13 @@ def clip(text, limit):
     return text[:limit - tail - 3] + " … " + text[-tail:]
 
 
-def recent_turns(conn, owner, chat_id):
+def recent_turns(conn, owner, chat_id, question=''):
     # Messages for one exchange are committed together. Pair by conversation and
     # ordering rather than assuming consecutive global message IDs.
     rows = conn.execute("""
-        SELECT u.text AS user, a.text AS answer,
+        SELECT a.id, u.text AS user, a.text AS answer, a.sources,
                json_extract(r.metrics, '$.status') = 'answered' AS answered,
-               (json_extract(r.metrics, '$.needs.retrieval') = 1 OR a.sources <> '[]') AS grounded,
+               (json_extract(r.metrics, '$.needs.retrieval') = 1 OR (a.sources <> '[]' AND coalesce(json_extract(r.metrics, '$.route'),'') <> 'audio_lookup')) AS grounded,
                coalesce(json_extract(r.metrics, '$.input_media'), json_extract(r.metrics, '$.needs.media'),
                         CASE json_extract(r.metrics, '$.route') WHEN 'image' THEN 'image' WHEN 'media' THEN 'audio' END) AS media
         FROM conversations c JOIN messages a ON a.conversation_id=c.id AND a.role='assistant'
@@ -41,12 +45,28 @@ def recent_turns(conn, owner, chat_id):
                                  AND id<a.id ORDER BY id DESC LIMIT 1)
         LEFT JOIN runs r ON r.id=a.run_id
         WHERE c.id=? AND c.owner=? ORDER BY a.id DESC LIMIT ?
-    """, (chat_id, owner, MAX_TURNS))
+    """, (chat_id, owner, -1 if question else MAX_TURNS))
+    if question:
+        recent = list(islice(rows, 4))
+        words = set(re.findall(r"[a-z0-9]{3,}", question.lower())) - {"the","what","was","you","that","about","this"}
+        def score(row):
+            terms = set(re.findall(r"[a-z0-9]{3,}", (row["user"] + " " + row["answer"]).lower()))
+            correction = bool(re.search(r"\b(actually|correction|instead|changed|remember|update)\b", row["user"], re.I))
+            return len(words & terms) + 2 * correction, row["id"]
+        rows = recent + sorted(heapq.nlargest(MAX_TURNS-len(recent), rows, key=score), key=lambda r:-r["id"])
     turns = []
     remaining = MAX_HISTORY_CHARS
-    for row in rows:
-        user = clip(row["user"], MAX_MESSAGE_CHARS)
-        answer = clip(row["answer"], MAX_MESSAGE_CHARS)
+    for i, row in enumerate(rows):
+        # Reserve room for older relevant evidence even after verbose recent replies.
+        size = min(MAX_MESSAGE_CHARS, remaining // (2 * (len(rows) - i))) if question else MAX_MESSAGE_CHARS
+        user = clip(row["user"], size)
+        answer = row["answer"]
+        if question and row["sources"] and row["sources"] != "[]":
+            sources = json.loads(row["sources"])
+            evidence = [dict(source=s.get("source"), text=str(s.get("text", ""))[:180], url=s.get("url"))
+                        for s in sources[:3]]
+            answer += "\nPreviously retrieved evidence: " + json.dumps(evidence, ensure_ascii=False)
+        answer = clip(answer, size)
         if not user.strip() or not answer.strip():
             continue
         if len(user) + len(answer) > remaining:
@@ -101,11 +121,13 @@ class Context:
     media: str | None = None
     topic: str = ""
     clarification: str = ""
+    song: str = ""
+    memory: Memory | None = None
 
     def payload(self):
         if not self.messages:
             return {}
-        return {"history": [m.model_dump(exclude_none=True) for m in self.messages]}
+        return {**({"file_context": self.memory.prompt()} if self.memory and self.memory.files else {}), "history": [m.model_dump(exclude_none=True) for m in self.messages]}
 
     def search(self, query):
         if not self.topic or self.topic.casefold() in query.casefold():
@@ -129,6 +151,13 @@ def resolve(question, turns):
             ctx.media = "audio"
         if REINSPECT.search(text):
             ctx.clarification = f"Please reattach the {ctx.media} so I can check that detail."
+            return question, ctx
+    if (not question.attachment and last and last.media == "audio" and last.answered
+            and re.fullmatch(r"(?:please )?(?:(?:give|send|show|find|share) (?:me )?)?(?:the |a |some )?"
+                             r"(?:(?:youtube|video|web) )?links?(?: (?:to|for) (?:it|that song|this track))?[?.! ]*", text, re.I)):
+        match = re.match(r"Confirmed match \(AudD recording recognition\): ([^\r\n]+)", last.answer)
+        if match:
+            ctx.song = match[1][:450]
             return question, ctx
     normalized = re.sub(r"^(?:please |what is |what's |now )", "", text.lower()).strip(" .!?")
     for pattern, op in CALCULATIONS:

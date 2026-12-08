@@ -29,7 +29,7 @@ function Answer({
   inspect: () => void;
 }) {
   const sources = new Map<string, string[]>();
-  for (const s of run.sources)
+  for (const s of run.sources.filter(s => !s.url))
     sources.set(s.source, [...(sources.get(s.source) ?? []), s.text]);
   return (
     <article className={selected ? "answer selected" : "answer"}>
@@ -40,17 +40,24 @@ function Answer({
         {run.sources.length ? "Guided answer" : "NeuroRoute"}
       </div>
       <div className="markdown">
-        <Markdown
+        {run.route === "audio_lookup" ? <div style={{whiteSpace:"pre-wrap"}}>{run.answer}</div> : <Markdown
           remarkPlugins={[gfm]}
           skipHtml
           components={{ img: ({ alt }) => <span>{alt}</span> }}
         >
           {run.answer}
-        </Markdown>
+        </Markdown>}
       </div>
+      {run.attachment_used && <small>{run.attachment_used.result_id ? "Saved result" : "File"} &middot; {run.attachment_used.supporting_results?.map(ref => ref.name).join(", ") || run.attachment_used.name}</small>}
       <p className="note">
         {run.status} · {run.confidence} confidence · {run.reason}
       </p>
+      {run.sources.some(s => s.url) && <ol aria-label="Search sources">
+        {run.sources.filter(s => s.url?.startsWith("https://")).map((s, i) =>
+          <li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.source}</a></li>)}
+      </ol>}
+      {run.search_suggestions && <iframe title="Google Search suggestions" style={{width:"100%",border:0}}
+        sandbox="allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" srcDoc={run.search_suggestions}/>}
       {sources.size > 0 && <h4>Retrieved sources</h4>}
       {[...sources].map(([name, items]) => (
         <details key={name}>
@@ -94,12 +101,19 @@ function Workspace({
   function resetComposer() {
     setDraft("");
     setFile(undefined);
+    setSelectedFile('');
     setDocs(false);
     setMode("adaptive");
     setError("");
     if (upload.current) upload.current.value = "";
   }
+  const activeKey = "neuroroute.active." + user.id;
+  useEffect(() => {
+    const saved = sessionStorage.getItem(activeKey);
+    if (saved) void openChat(saved);
+  }, [activeKey]);
   function newChat() {
+    sessionStorage.removeItem(activeKey);
     setChatId(undefined);
     setTurns([]);
     select(undefined);
@@ -135,6 +149,7 @@ function Workspace({
         if (message.role === "user") loaded.push({ question: message.text });
         else loaded[loaded.length - 1].run = message.run;
       }
+      sessionStorage.setItem(activeKey, id);
       setChatId(id);
       setTurns(loaded);
       select(loaded.at(-1)?.run);
@@ -152,6 +167,8 @@ function Workspace({
   const [draft, setDraft] = useState(""),
     [mode, setMode] = useState<Mode>("adaptive"),
     [docs, setDocs] = useState(false);
+  const [selectedFile, setSelectedFile] = useState("");
+  const uploads = turns.flatMap(t => t.run?.uploaded_file ? [t.run.uploaded_file] : []);
   const [file, setFile] = useState<File>(),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
@@ -207,13 +224,16 @@ function Workspace({
         chatId,
         user,
         lifetime.current.signal,
+        file ? undefined : selectedFile || undefined,
       );
       if (lifetime.current.signal.aborted) return;
+      sessionStorage.setItem(activeKey, run.conversation_id);
       setChatId(run.conversation_id);
       setTurns((prev) => [...prev.slice(0, -1), { question, run }]);
       select(run);
       setDraft("");
       setFile(undefined);
+      setSelectedFile("");
       if (upload.current) upload.current.value = "";
     } catch (e) {
       if (lifetime.current.signal.aborted) return;
@@ -242,7 +262,7 @@ function Workspace({
         <div className="account-tools">
           <b className="initials" aria-hidden="true">{initials}</b>
           <button className="account-email" aria-haspopup="dialog" title={user.email} onClick={()=>{setMenuOpen(true);accountMenu.current?.showModal()}}>{user.email}</button>
-          <button onClick={() => logout().catch(report)}><Icon name="logout" /> Log out</button>
+          <button onClick={() => { sessionStorage.removeItem(activeKey); void logout().catch(report); }}><Icon name="logout" /> Log out</button>
         </div>
       </header>
       <dialog ref={accountMenu} className="history-sheet link-menu" aria-label="Account menu" onClose={()=>setMenuOpen(false)}>
@@ -365,6 +385,12 @@ function Workspace({
                   Search knowledge files
                 </label>
               </div>
+              {uploads.length > 0 && <label>Saved file
+                <select value={selectedFile} disabled={!!file || pending} onChange={e => setSelectedFile(e.target.value)}>
+                  <option value="">Choose from context</option>
+                  {uploads.map((f, i) => <option key={f.id} value={f.id}>{i + 1}. {f.name}</option>)}
+                </select>
+              </label>}
               <label className="upload">
                 Image or audio (up to 3 MB)
                 <input

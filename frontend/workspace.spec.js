@@ -110,6 +110,7 @@ test("uploads, knowledge search, fixed mode and retry preserve the request", asy
     await route.fulfill({
       json: {
         id: "fixture",
+        conversation_id: "attachment-chat",
         answer: "| Result |\n|---|\n| Cedar |\n\n```text\nsample\n```",
         reason: "Retrieved evidence",
         confidence: "medium",
@@ -146,6 +147,7 @@ test("uploads, knowledge search, fixed mode and retry preserve the request", asy
     text: "Read this\nattachment",
     mode: "fixed",
     documents: true,
+    filename: "sample.mp3",
     attachment: {
       mime: "audio/mpeg",
       data: Buffer.from("example").toString("base64"),
@@ -155,6 +157,22 @@ test("uploads, knowledge search, fixed mode and retry preserve the request", asy
   await page.locator("summary").click();
   await expect(page.getByText("Example passage")).toBeVisible();
   await expect(page.locator("aside")).toContainText("Unavailable");
+  // The API resolves prior uploads from the conversation.
+  await page.getByRole("combobox").selectOption("adaptive");
+  await page.getByRole("textbox").fill("which song?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("table")).toHaveCount(2);
+  expect(payload).toMatchObject({
+    text: "which song?",
+    conversation_id: "attachment-chat",
+  });
+  expect(payload.attachment).toBeUndefined();
+
+  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByRole("textbox").fill("which song?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("table")).toHaveCount(1);
+  expect(payload.attachment).toBeUndefined();
 });
 
 test("a returning account reopens its calculator answer without a new request", async ({
@@ -236,4 +254,75 @@ test("signing out in another tab clears drafts and pending results", async ({
   await expect(page.getByRole("dialog")).toContainText(
     "No saved conversations",
   );
+});
+
+test("live audio source lookup", async ({page}) => {
+  test.skip(!process.env.NR_AUDIO_FIXTURE, "Supply a short speech fixture for the live provider check");
+  test.setTimeout(130000);
+  await page.goto(origin);
+  await register(page);
+  await page.locator("input[type=file]").setInputFiles(process.env.NR_AUDIO_FIXTURE);
+  await page.getByRole("textbox").fill("Find the source of the spoken phrase online.");
+  const response = page.waitForResponse(r => r.url().endsWith("/api/ask"), {timeout: 110000});
+  await page.getByRole("button", {name:"Send"}).click();
+  const run = await (await response).json();
+  expect(run.route).toBe("audio_lookup");
+  expect(run.trace.map(s => ({step:s.step, ok:s.ok, status:s.upstream_status}))).toEqual([
+    expect.objectContaining({step:"Gemini audio analysis", ok:true}),
+    expect.objectContaining({step:"Gemini Google Search grounding", ok:true}),
+  ]);
+  await expect(page.getByRole("list", {name:"Search sources"}).getByRole("link").first()).toBeVisible();
+});
+
+test("audio citations and Google suggestions survive history reopening", async ({page}) => {
+  const source = {source:"Example publisher", url:"https://example.org/article", text:"The article quotes the phrase."};
+  const run = {id:"audio-run", conversation_id:"audio-chat", route:"audio_lookup", reason:"Public search",
+    answer:"Possible match [1]", sources:[source], search_suggestions:"<div>Google suggestions</div>",
+    status:"answered", confidence:"medium", trace:[], model_calls:2, call_budget:4};
+  await page.route("**/api/auth/me", route => route.fulfill({json:{id:"user", email:"audio@example.org"}}));
+  await page.route("**/api/conversations", route => route.fulfill({json:[{id:"audio-chat",title:"Speech lookup",updated:"2026-12-08"}]}));
+  await page.route("**/api/conversations/audio-chat", route => route.fulfill({json:[
+    {role:"user",text:"Speech lookup"}, {role:"assistant",run}
+  ]}));
+  await page.goto(origin);
+  await page.getByRole("button",{name:"History",exact:true}).click();
+  await page.locator(".history-item").filter({hasText:"Speech lookup"}).click();
+  await expect(page.getByRole("link",{name:source.source})).toHaveAttribute("href",source.url);
+  await expect(page.frameLocator('iframe[title="Google Search suggestions"]').getByText("Google suggestions")).toBeVisible();
+});
+
+test("saved audio survives refresh and History", async ({page}) => {
+  const fixture = process.env.NR_MEMORY_MUSIC;
+  test.skip(!process.env.NR_MEMORY_TEST && !fixture, "Requires the isolated memory host or a live music fixture");
+  test.setTimeout(150000);
+  await page.goto(origin);
+  await register(page);
+  const send = async text => {
+    await page.getByRole("textbox").fill(text);
+    const reply = page.waitForResponse(r => r.url().endsWith("/api/ask"));
+    await page.getByRole("button", {name:"Send", exact:true}).click();
+    const response = await reply;
+    expect(response.status()).toBe(200);
+    return response.json();
+  };
+  await page.locator("input[type=file]").setInputFiles(fixture || {
+    name:"sample.mp3", mimeType:"audio/mpeg", buffer:Buffer.from("clip-1"),
+  });
+  const uploaded = await send("Tell me about the file.");
+  const found = await send("Tell me the name of the song");
+  expect(found.recognized_song?.title).toBeTruthy();
+  expect(found.answer).toContain(found.recognized_song.title);
+  expect(found.attachment_used.id).toBe(uploaded.uploaded_file.id);
+  await send("Explain Docker");
+  await page.reload();
+  await expect(page.getByLabel("Saved file")).toBeVisible();
+  const recalled = await send("Who was singing in that recording?");
+  expect(recalled.attachment_used.result_id).toBe(found.id);
+  await page.getByRole("button",{name:"New chat"}).click();
+  await expect(page.getByLabel("Saved file")).toHaveCount(0);
+  await page.getByRole("button",{name:"History",exact:true}).click();
+  await page.locator(".history-item").filter({hasText:"Tell me about the file."}).click();
+  const reopened = await send("Remind me what the track was called");
+  expect(reopened.attachment_used.result_id).toBe(found.id);
+  expect(reopened.tool_calls).toBe(0);
 });
