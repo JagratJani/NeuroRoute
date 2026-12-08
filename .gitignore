@@ -9,6 +9,7 @@ __pycache__/
 .pytest-local/
 .ruff_cache/
 benchmark-results.json
+/Demonstration-videos/
 
 frontend/node_modules/
 frontend/dist/

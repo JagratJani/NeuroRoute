@@ -2,6 +2,11 @@
 
 An adaptive inference demo with a React, Vite, TypeScript and Tailwind CSS frontend and three FastAPI backend services. Docker Compose runs each service in its own process and container. Only the orchestrator owns the SQLite database. Providers communicate with the inference service over HTTPS.
 
+## Project demo
+
+- [Watch the NeuroRoute demonstration on YouTube](https://youtu.be/dJUW4fs27YI)
+- [Download the project presentation (PowerPoint)](PPT/NeuroRoute_SNH26.pptx)
+
 ## Run on Windows
 
 Install Docker Desktop with Linux containers and Compose 2.24 or newer. From the project folder run:
